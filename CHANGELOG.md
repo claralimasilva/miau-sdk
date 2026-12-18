@@ -1,0 +1,12 @@
+# Changelog
+
+## 0.2.0
+
+- Conta Miau opcional, ligada aos adaptadores do app para login, cadastro, confirmação e recuperação.
+- Fluxo versionado para termos de uso e ciência do aviso de privacidade, com armazenamento fornecido pelo app.
+- Checagem de atualizações por canal, sem instalar APKs nem executar tarefas no import.
+- A API de tema e welcome do SDK 0.1 continua disponível. Nenhum app existente foi migrado nesta versão do código.
+
+## 0.1.0
+
+- Paletas Miau, Nunito e Quicksand, welcome adaptável e verificações reutilizáveis para Flutter.

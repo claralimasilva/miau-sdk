@@ -1,6 +1,17 @@
 # Miau SDK
 
-Base Flutter reutilizável para os apps Miau. O primeiro pacote traz os temas do Miau Treino, Nunito e Quicksand com suas licenças, uma tela inicial configurável e CI sem publicação.
+Fundação Flutter para criar e manter os apps Miau. Use só as peças de que cada app precisa: tema, abertura, Conta Miau, documentos e atualizações. O SDK não substitui as telas, as regras nem os dados de cada app.
+
+## O que fica em cada camada
+
+| No SDK | No app consumidor |
+| --- | --- |
+| Paletas, tipografia Nunito e Quicksand, welcome configurável | Identidade visual, telas e navegação |
+| Fluxo de Conta Miau pelos adaptadores do app | Supabase já configurado, redirects, sessão, backups e dados locais |
+| Registro por versão dos termos e da ciência do aviso de privacidade | Textos e links, armazenamento, bases legais e consentimentos específicos |
+| Checagem de atualização, com regras de versão e destino | Canal de distribuição, endpoint, APK assinado e interface de confirmação |
+
+Importar o SDK não inicia login, abre links, faz chamadas de rede ou altera arquivos. Ative os módulos explicitamente.
 
 ## Usar em um app novo
 
@@ -35,7 +46,20 @@ MaterialApp(
 );
 ```
 
-`MiauPalette.neutral` oferece a paleta neutra. `useBundledFonts: false` mantém fontes locais declaradas pelo app. A tela aceita ações secundárias e links de termos/privacidade, sem fazer login nem guardar dados. Chamadas Google, Conta Miau e aceite específico são responsabilidades do app.
+`MiauPalette.neutral` oferece a paleta neutra. `useBundledFonts: false` mantém fontes locais declaradas pelo app. A tela aceita ações secundárias e links de termos/privacidade, sem fazer login nem guardar dados. Conecte autenticação e aceite pelos módulos opt-in, sem trocar a sessão nem o armazenamento existentes.
+
+## Guias dos módulos
+
+- [Conta Miau](docs/conta-miau.md): ligar o SDK ao cliente de sessão que o app já usa.
+- [Termos de Uso e Aviso de Privacidade](docs/miau-privacy.md): registrar versões, separar ciência de privacidade de consentimentos opcionais e preservar o modo visitante.
+- [Atualizações Android](docs/miau-update.md): escolher um canal, validar as versões e oferecer um download explícito.
+- [Teste de integração](test/sdk_consumer_test.dart): os módulos funcionando juntos com serviços simulados, sem rede ou conta real.
+
+## Adotar em apps existentes
+
+Comece pelo visual ou pela tela de abertura. Habilite um módulo por vez, mantenha as chaves de armazenamento e callbacks existentes e valide entrar por Google e e-mail, continuar sem conta, recuperação e restauração de backup. Para reverter, volte ao commit pinado anterior sem apagar os dados. Nenhum aplicativo consumidor é migrado ao adotar este PR do SDK.
+
+A checagem de atualização é separada do build e da publicação. Gere o manifesto de versão e hospede os APKs no canal correspondente e mantenha estáveis o identificador Android e a assinatura. Um repositório privado precisa de acesso autorizado; não embuta credenciais no app nem habilite instalação silenciosa.
 
 ## Validar
 
@@ -51,3 +75,5 @@ flutter test --no-pub
 [Auditoria e plano de migração](docs/batch-0-auditoria.md)
 
 Desenvolvido por: Clara Cavalcante
+
+Uma atualização do SDK não chega sozinha aos usuários: atualize o pin de cada app e publique uma versão nova desse app depois de testar.
