@@ -1,0 +1,30 @@
+name: miau_sdk
+description: Base visual e de qualidade compartilhada pelos aplicativos Miau.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: '>=3.14.3 <4.0.0'
+  flutter: '>=3.50.3'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: 1.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  assets:
+    - assets/fonts/Nunito-OFL.txt
+    - assets/fonts/Quicksand-OFL.txt
+  fonts:
+    - family: Nunito
+      fonts:
+        - asset: assets/fonts/Nunito.ttf
+    - family: Quicksand
+      fonts:
+        - asset: assets/fonts/Quicksand.ttf
