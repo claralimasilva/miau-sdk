@@ -1,6 +1,6 @@
 name: miau_sdk
-description: Base visual e de qualidade compartilhada pelos aplicativos Miau.
-version: 0.1.0
+description: Fundação Flutter modular compartilhada pelos aplicativos Miau.
+version: 0.2.0
 publish_to: none
 
 environment:
