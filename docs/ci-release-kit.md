@@ -166,3 +166,58 @@ Vale dar nomes próprios a essas etapas e reproduzir a primeira que falhar.
 O SDK não impõe limites de memória, versões de Kotlin/Gradle ou flags
 específicas do Miauyomi. Não remova testes ou verificações de assinatura
 para ocultar uma falha.
+
+## 5. Conferir tag antes de compilar um APK oficial
+
+Use `scripts/release_tag_preflight.py` **depois** das regras existentes de
+elegibilidade e da escolha da próxima versão, mas **antes** de configurar
+Gradle ou gerar o APK. Serve para fluxos que **criam** a tag na publicação,
+não para pipelines acionados por uma tag já criada. Faça checkout do SHA
+exato do build e use o `origin` confiável do próprio app, com acesso apenas
+de leitura nesse job. Execute uma cópia do script pinada em SHA revisado.
+
+```yaml
+- name: Verificar tag de publicação antes do APK
+  id: release_tag
+  env:
+    RELEASE_TAG: ${{ steps.version.outputs.tag }}
+    RELEASE_SHA: ${{ github.sha }}
+    GIT_TERMINAL_PROMPT: "0"
+  run: |
+    rc=0
+    decision=$(python3 caminho-pinado/scripts/release_tag_preflight.py \
+      --tag "$RELEASE_TAG" --head "$RELEASE_SHA") || rc=$?
+    if [[ "$rc" == 0 && "$decision" == proceed ]]; then
+      echo 'new_apk=true' >> "$GITHUB_OUTPUT"
+    elif [[ "$rc" == 0 && "$decision" == already_tagged ]]; then
+      echo 'new_apk=false' >> "$GITHUB_OUTPUT"
+      echo 'Sem APK novo: a tag já aponta para este commit.' >> "$GITHUB_STEP_SUMMARY"
+    else
+      if [[ "$decision" == collision ]]; then
+        echo 'Sem APK novo: a tag pertence a outro commit. Confira a próxima versão.' >> "$GITHUB_STEP_SUMMARY"
+      else
+        echo 'Sem APK novo: não foi possível confirmar a tag no remoto.' >> "$GITHUB_STEP_SUMMARY"
+      fi
+      exit 1
+    fi
+```
+
+Faça o build/publish depender do sucesso da etapa **e** de
+`new_apk == 'true'`, além dos gates atuais. Se o fluxo do app já pulou
+o APK por escopo/versão inalterada, escreva **“Sem APK novo”** com o motivo
+no resumo desse caminho também. Não silencie erros sob esse rótulo.
+
+A tag é consultada no remoto (`git ls-remote`, inclusive tags anotadas),
+não no cache do checkout. Tag no mesmo SHA significa só **não compilar de
+novo**: não confirma release nem assets publicados. Recuperação de
+publicação parcial deve verificar os assets já produzidos e nunca substituir
+uma tag. Tag em outro SHA e acesso remoto incerto bloqueiam o build. Uma
+tag livre não reserva o nome nem autoriza publicação: mantenha a concorrência,
+a nova checagem imediatamente antes de publicar e as barreiras de assinatura,
+código de versão crescente e manifesto só após o APK oficial.
+
+- **Miaugic:** rode após o cálculo automático da tag do PR #17; a execução
+  que tentou reutilizar `v1.0.2` compilou antes de descobrir o conflito.
+- **Miauyomi:** mantenha o planejamento antes do build e a tag com prefixo
+  `miauyomi-`; acrescente o resumo explícito de publicação pulada. Run
+  verde sem build/publicação não deve ser anunciado como atualização.
