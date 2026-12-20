@@ -77,3 +77,8 @@ flutter test --no-pub
 Desenvolvido por: Clara Cavalcante
 
 Uma atualização do SDK não chega sozinha aos usuários: atualize o pin de cada app e publique uma versão nova desse app depois de testar.
+
+### Kit de CI e release
+
+Veja [o piloto de qualidade Flutter e a lista de verificações de release](docs/ci-release-kit.md).
+O workflow comum não publica APK nem substitui as verificações próprias dos apps.
