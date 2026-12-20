@@ -96,3 +96,73 @@ substituí-la.
 - **Treino:** manter a prova autenticada e os checks atuais. Comparar
   observação; ao planejar adoção, revisar a verificação de mudanças no
   release para comparar árvore integral, nunca remover o gate da main.
+
+## 4. Mudanças só de CI não precisam gerar outro APK
+
+A prática saiu do [PR #45 do Miau Crochê](https://github.com/claralimasilva/miau-croche/pull/45).
+O SDK oferece `scripts/release_scope.py` como **filtro negativo**, opcional
+e somente leitura. Ele não torna elegível um release e não muda os workflows
+de nenhum app. Checks do PR e checks exigidos na main continuam rodando.
+
+**Onde entra:** só no caminho existente de publicação Android de produção,
+depois da decisão de evento/branch, antes de qualquer build assinado, envio ou
+atualização de versão. Se a assinatura exige um ambiente protegido, pode rodar
+num job anterior **sem segredos**, para dispensar a assinatura apenas quando
+tiver certeza de que o push foi exclusivamente de CI. A aprovação, a
+verificação de qualidade, o certificado, o canal e todas as demais barreiras
+do job de publicação continuam obrigatórios quando ele for executado.
+
+**O que o filtro compara:** um push protegido no ref de release configurado,
+checkout no SHA do evento e um SHA anterior real e ancestral. O diff é entre
+as duas árvores completas, **sem renomeamentos** (mover do CI para o app
+conta o caminho antigo e o novo), com nomes separados por NUL. Só imprime
+`skip` se houver mudanças e todas estiverem na lista de caminhos exatos
+revisada pelo app. Espaços, tab e quebras de linha nos nomes não viram
+arquivos extras. Mudança mista, histórico raso/indisponível, ref diferente,
+erro e execução manual dizem `continue`: siga apenas o fluxo normal já
+autorizado. Não interpretar `continue` como permissão para publicar.
+
+Exemplo de etapa de observação, usando uma cópia do script do SDK **pinada
+em SHA revisado** e o checkout do app (histórico suficiente, por exemplo
+`fetch-depth: 0`). A lista abaixo é ilustrativa, não uma regra para todos
+os apps:
+
+```yaml
+- name: Considerar escopo do push de produção
+  id: release_scope
+  env:
+    EVENT_NAME: ${{ github.event_name }}
+    TARGET_REF: ${{ github.ref }}
+    REF_PROTECTED: ${{ github.ref_protected }}
+    BEFORE_SHA: ${{ github.event.before }}
+    HEAD_SHA: ${{ github.sha }}
+  run: |
+    decision=$(timeout 35s python3 caminho-pinado/scripts/release_scope.py \
+      --event "$EVENT_NAME" --ref "$TARGET_REF" --release-ref refs/heads/main \
+      --protected "$REF_PROTECTED" --before "$BEFORE_SHA" --head "$HEAD_SHA" \
+      --ci-only '.github/workflows/quality-checks.yml') || decision=continue
+    if [[ "$decision" == skip ]]; then
+      echo 'skip_android_release=true' >> "$GITHUB_OUTPUT"
+    else
+      echo 'skip_android_release=false' >> "$GITHUB_OUTPUT"
+    fi
+```
+
+Na primeira adoção, compare o resultado com pushes conhecidos em checkout
+local e registre-o sem pular nada. Depois da revisão, acrescente o filtro como
+condição **adicional** às condições de produção: uma saída explícita
+`skip_android_release=true` é a única que omite o novo APK. Não mova essa
+condição para um workflow de teste, não autorize jobs por fallback e não
+ignore cancelamentos, checks falhos ou aprovações pendentes. Disparo manual e
+mudanças reais de app mantêm suas regras existentes. Não use uma pasta
+inteira (nem `.github/**`): arquivos de assinatura, build, release, políticas,
+manifestos, dependências, recursos e código do app não entram nessa lista.
+
+### Nota de triagem para Android
+
+No Miauyomi, separar etapas deixou mais claro se o erro vinha de teste, da
+compilação Kotlin/Java, de montar o APK ou de assinar/verificar o resultado.
+Vale dar nomes próprios a essas etapas e reproduzir a primeira que falhar.
+O SDK não impõe limites de memória, versões de Kotlin/Gradle ou flags
+específicas do Miauyomi. Não remova testes ou verificações de assinatura
+para ocultar uma falha.
