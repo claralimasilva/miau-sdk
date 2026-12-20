@@ -1,6 +1,6 @@
 # Atualização Android opcional
 
-O SDK não consulta servidores ao importar ou criar o cliente. Só habilite este módulo nos apps Android que distribuem APK fora da Play Store. Ele não baixa nem instala APKs: **o botão que o app oferece** abre externamente o endereço do arquivo em uma release validada. Na PWA, em debug e nas demais plataformas, o cliente padrão retorna `unsupported`. Publique o web app pelo fluxo próprio e nunca ofereça APK na versão web.
+O SDK não consulta servidores ao importar ou criar o cliente. Só habilite este módulo nos apps Android que distribuem APK fora da Play Store. Ele não baixa nem instala APKs: **o botão que o app oferece** abre externamente o endereço do arquivo em uma release previamente anunciada. Na PWA, em debug e nas demais plataformas, o cliente padrão retorna `unsupported`. Publique o web app pelo fluxo próprio e nunca ofereça APK na versão web.
 
 ~~~dart
 final updates = MiauUpdateClient(
@@ -39,6 +39,22 @@ Mantenha uma única instância para aproveitar o cache em memória e a deduplica
 - Formato legado `schema: 1` + `tag: "v1.2.0"`: Treino/Remédios não têm código, e versões antigas do Crochê podem ter `versionCode: 0`. Use `allowLegacyWithoutVersionCode: true` só enquanto migrar um app oficial. Nessa configuração, o SDK exige versão semântica estritamente maior quando não tem código. Prefira publicar o código real.
 - Remédios usa `apkAsset: 'miau-remedios-{version}.apk'`. Um parser alternativo pode adaptar campos, mas não pode mudar a origem esperada do APK.
 
-`fetchPublicMiauManifest` não aceita credenciais. Valida HTTPS, tamanho, prazo e redirecionamento do GitHub para a release correspondente ou CDN oficial de assets; feeds Pages não redirecionam. Ao trocar o adaptador, mantenha os mesmos limites e não envie cookies, cabeçalhos de autenticação ou fichas de acesso. Ele não autentica repositórios privados.
+`fetchPublicMiauManifest` não aceita credenciais. Valida HTTPS, tamanho, prazo e redirecionamento do GitHub para a release correspondente ou CDN oficial de assets; feeds Pages e Vercel dedicados não redirecionam. Ao trocar o adaptador, mantenha os mesmos limites e não envie cookies, cabeçalhos de autenticação ou fichas de acesso. Ele não autentica repositórios privados.
 
 Para uma beta privada, distribua a partir de um canal privado autorizado ou ofereça um APK privado separadamente; não inclua PAT, chave de release, segredo de build nem token GitHub no app, URI ou manifesto. Uma URL de release privada pode retornar 404, mesmo com a tag correta. Não disponibilize a beta privada por conta da configuração acima. A instalação por cima de uma versão existente exige mesmo ID de pacote, mesma chave de assinatura e código Android maior. Os hashes declarados no manifesto não significam que o SDK verificou os bytes do APK aberto; a instalação continua sob controle do Android.
+
+## Ajustes e aviso ao abrir
+
+Em Ajustes, use `MiauUpdateSettings(client: updates)` para exibir a versão instalada, a última versão consultada e o botão de verificar. Ele não aparece fora dos builds Android compatíveis. Use a mesma instância do cliente no aviso e na tela de Ajustes. Um erro de rede não equivale a estar atualizado e não impede o uso offline.
+
+Para avisar dentro do app, crie um `MiauUpdateNotice(client: updates, wasShown: ..., markShown: ...)` por cliente. Implemente os callbacks com armazenamento local, usando a chave completa fornecida. Depois do primeiro frame, ou no retorno ao app, chame `checkAndNotify` sem bloquear a tela. O callback recebe a versão e deve retornar `true` só se mostrou o aviso (por exemplo, com um SnackBar e ação para abrir Ajustes). Retorne `false` se a tela não está mais disponível. A consulta compartilha cache com Ajustes, e o aviso é registrado uma vez por pacote, versão, build e canal. Não há notificação em segundo plano, permissão extra nem instalação automática.
+
+## Repositório privado e atualização do feed
+
+Para manter o APK privado e consultar apenas a versão, configure `publicVersionUri` com o endereço fixo de um projeto Vercel dedicado, no formato `https://seu-app-versao.vercel.app/version.json`. Use o mesmo `manifestApp` na publicação e no app (quando omitido, é o nome do repo). Para tags como `miauyomi-v2.0.0`, configure `versionTagPrefix: 'miauyomi-v'`. O feed oficial aceita somente os quatro campos abaixo, stable com código Android real e ascendente. Não aceita URL de download, tokens, notas ou redirecionamentos. O botão abre a página da release no GitHub, onde só quem tem acesso ao repo pode baixar; não transmite credenciais nem torna o APK público.
+
+~~~json
+{"schema":1,"app":"seu-app","tag":"v1.2.0","versionCode":10200}
+~~~
+
+O cliente assume que o feed anuncia apenas artefatos publicados. No workflow do app, avance o feed **depois** de publicar a release estável não rascunho e baixar de volta o asset oficial. Confira o SHA-256 desse arquivo, ID do pacote, versão/código Android e certificado com `apksigner verify`, usando a impressão digital esperada definida fora do APK. Se o upload ou qualquer verificação falhar, mantenha a versão anterior. Uma tag sozinha não conta como publicação. As credenciais de CI ficam no servidor, e o deploy do feed publica só o JSON. O SDK não altera releases, não valida os bytes do arquivo no navegador e não instala o APK.

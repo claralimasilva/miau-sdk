@@ -3,6 +3,8 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+import 'miau_update_transport_policy.dart';
+
 enum MiauUpdateChannel { official, beta }
 
 enum MiauUpdateFeed { githubRelease, githubPages }
@@ -17,10 +19,18 @@ class MiauUpdateConfig {
     required this.apkAsset,
     this.manifestApp,
     this.officialFeed = MiauUpdateFeed.githubRelease,
+    this.publicVersionUri,
+    this.versionTagPrefix = 'v',
     this.betaEnabled = false,
     this.allowLegacyWithoutVersionCode = false,
   }) {
-    if (!RegExp(r'^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$')
+    if ((publicVersionUri != null &&
+            (!isMiauVersionOnlyFeed(publicVersionUri!) ||
+                officialFeed != MiauUpdateFeed.githubRelease ||
+                allowLegacyWithoutVersionCode)) ||
+        (publicVersionUri == null && versionTagPrefix != 'v') ||
+        !RegExp(r'^[a-zA-Z][a-zA-Z0-9-]{0,63}$').hasMatch(versionTagPrefix) ||
+        !RegExp(r'^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$')
             .hasMatch(packageName) ||
         !RegExp(r'^[a-zA-Z0-9][a-zA-Z0-9-]*$').hasMatch(owner) ||
         !RegExp(r'^[a-zA-Z0-9][a-zA-Z0-9_.-]*$').hasMatch(repository) ||
@@ -41,6 +51,11 @@ class MiauUpdateConfig {
   /// Value expected in the optional `app` manifest field; defaults to repo.
   final String? manifestApp;
   final MiauUpdateFeed officialFeed;
+
+  /// Optional public Vercel metadata for a repository whose APK needs login.
+  /// The metadata does not determine any download origin or include an APK URL.
+  final Uri? publicVersionUri;
+  final String versionTagPrefix;
   final bool betaEnabled;
 
   /// Must be explicitly enabled for old manifests with no Android build code.
@@ -51,6 +66,7 @@ class MiauUpdateConfig {
       if (!betaEnabled) return null;
       return Uri.https('$owner.github.io', '/$repository/version-beta.json');
     }
+    if (publicVersionUri case final uri?) return uri;
     return switch (officialFeed) {
       MiauUpdateFeed.githubRelease => Uri.https(
         'github.com',
@@ -63,9 +79,12 @@ class MiauUpdateConfig {
     };
   }
 
-  Uri _expectedApk(String version) => Uri.https(
+  String _tag(String version, MiauUpdateChannel channel) =>
+      '${channel == MiauUpdateChannel.official ? versionTagPrefix : 'v'}$version';
+
+  Uri _expectedApk(String version, MiauUpdateChannel channel) => Uri.https(
     'github.com',
-    '/$owner/$repository/releases/download/v$version/'
+    '/$owner/$repository/releases/download/${_tag(version, channel)}/'
         '${apkAsset.replaceAll('{version}', version)}',
   );
 }
@@ -186,10 +205,18 @@ class MiauUpdateRelease {
 }
 
 class MiauUpdateResult {
-  const MiauUpdateResult._(this.status, [this.release]);
+  const MiauUpdateResult._(
+    this.status, {
+    this.release,
+    this.installedVersion,
+    this.latestVersion,
+  });
 
   final MiauUpdateStatus status;
   final MiauUpdateRelease? release;
+
+  /// Null only when a version could not be read or validated.
+  final String? installedVersion, latestVersion;
 }
 
 class _ChannelState {
@@ -253,9 +280,11 @@ class MiauUpdateClient {
   static bool _enabledByUse() => true;
   bool get _supported => !kIsWeb && _isAndroidRelease() && _isEnabled();
 
+  bool canCheck({MiauUpdateChannel channel = MiauUpdateChannel.official}) =>
+      _supported && config.manifestUri(channel) != null;
+
   static const _unsupported = MiauUpdateResult._(MiauUpdateStatus.unsupported);
   static const _unavailable = MiauUpdateResult._(MiauUpdateStatus.unavailable);
-  static const _current = MiauUpdateResult._(MiauUpdateStatus.current);
 
   Future<MiauUpdateResult> check({
     MiauUpdateChannel channel = MiauUpdateChannel.official,
@@ -268,7 +297,7 @@ class MiauUpdateClient {
     if (state.inFlight case final pending?) return pending;
     final now = _now();
     if (state.blockedUntil case final until? when now.isBefore(until)) {
-      return _unavailable;
+      return state.result ?? _unavailable;
     }
     if (!manual && state.result != null && state.checkedAt != null) {
       final cooldown = state.result!.status == MiauUpdateStatus.unavailable
@@ -298,14 +327,51 @@ class MiauUpdateClient {
         launch == null ||
         release == null ||
         !identical(_states[release.channel]?.result, result) ||
-        release.apkUri != config._expectedApk(release.version)) {
+        release.apkUri !=
+            config._expectedApk(release.version, release.channel)) {
       return false;
     }
     try {
-      return await launch(release.apkUri);
+      final target =
+          release.channel == MiauUpdateChannel.official &&
+              config.publicVersionUri != null
+          ? Uri.https(
+              'github.com',
+              '/${config.owner}/${config.repository}/releases/tag/'
+                  '${config._tag(release.version, release.channel)}',
+            )
+          : release.apkUri;
+      return await launch(target);
     } catch (_) {
       return false;
     }
+  }
+
+  MiauUpdateManifest _parseVersionOnly(String raw) {
+    final decoded = jsonDecode(raw);
+    if (decoded is! Map<String, dynamic> ||
+        decoded.length != 4 ||
+        decoded['schema'] is! int ||
+        decoded['schema'] != 1 ||
+        decoded['app'] != (config.manifestApp ?? config.repository) ||
+        decoded['versionCode'] is! int ||
+        decoded['tag'] is! String) {
+      throw const FormatException('Metadados de versão inválidos.');
+    }
+    final tag = decoded['tag'] as String;
+    if (!tag.startsWith(config.versionTagPrefix)) {
+      throw const FormatException('Tag de versão inválida.');
+    }
+    final version = tag.substring(config.versionTagPrefix.length);
+    return MiauUpdateManifest(
+      version: version,
+      apkUrl: config
+          ._expectedApk(version, MiauUpdateChannel.official)
+          .toString(),
+      versionCode: decoded['versionCode'] as int,
+      schema: 1,
+      tag: tag,
+    );
   }
 
   Future<MiauUpdateResult> _run(
@@ -313,13 +379,19 @@ class MiauUpdateClient {
     Uri url,
     _ChannelState state,
   ) async {
+    String? localVersion;
+    MiauUpdateResult unavailable() => MiauUpdateResult._(
+      MiauUpdateStatus.unavailable,
+      installedVersion: localVersion,
+    );
     try {
       final installed = await _adapters.readPackage().timeout(timeout);
       if (installed.packageName != config.packageName || !_supported) {
         return _unsupported;
       }
       final installedVersion = _MiauVersion.parse(installed.version);
-      if (installedVersion == null) return _unavailable;
+      if (installedVersion == null) return unavailable();
+      localVersion = installed.version;
       final response = await _adapters.fetchManifest(url).timeout(timeout);
       if (!_supported) return _unsupported;
       if (response.statusCode == 429 || response.statusCode == 503) {
@@ -329,11 +401,15 @@ class MiauUpdateClient {
       if (response.statusCode != 200 ||
           response.body.length > maxManifestBytes ||
           utf8.encode(response.body).length > maxManifestBytes) {
-        return _unavailable;
+        return unavailable();
       }
-      final manifest = _parse(response.body);
+      final manifest =
+          channel == MiauUpdateChannel.official &&
+              config.publicVersionUri != null
+          ? _parseVersionOnly(response.body)
+          : _parse(response.body);
       final version = _MiauVersion.parse(manifest.version);
-      final expected = config._expectedApk(manifest.version);
+      final expected = config._expectedApk(manifest.version, channel);
       final code = manifest.versionCode;
       final legacy = manifest.schema == 1 && (code == null || code == 0);
       if (version == null ||
@@ -342,7 +418,8 @@ class MiauUpdateClient {
           (channel == MiauUpdateChannel.beta && version.prerelease.isEmpty) ||
           (manifest.schema != null && manifest.schema != 1) ||
           (manifest.schema == 1 && manifest.tag == null) ||
-          (manifest.tag != null && manifest.tag != 'v${manifest.version}') ||
+          (manifest.tag != null &&
+              manifest.tag != config._tag(manifest.version, channel)) ||
           (manifest.app != null &&
               manifest.app != (config.manifestApp ?? config.repository)) ||
           manifest.apkUrl != expected.toString() ||
@@ -355,23 +432,30 @@ class MiauUpdateClient {
               (!config.allowLegacyWithoutVersionCode ||
                   channel != MiauUpdateChannel.official)) ||
           (!legacy && (code == null || code <= 0 || code > _maxVersionCode))) {
-        return _unavailable;
+        return unavailable();
       }
       final comparison = version.compareTo(installedVersion);
+      final current = MiauUpdateResult._(
+        MiauUpdateStatus.current,
+        installedVersion: localVersion,
+        latestVersion: manifest.version,
+      );
       if (legacy) {
-        if (comparison <= 0) return _current;
+        if (comparison <= 0) return current;
       } else {
         final currentCode = installed.versionCode;
         if (currentCode == null ||
             currentCode <= 0 ||
             currentCode > _maxVersionCode) {
-          return _unavailable;
+          return unavailable();
         }
-        if (comparison < 0 || code! <= currentCode) return _current;
+        if (comparison < 0 || code! <= currentCode) return current;
       }
       return MiauUpdateResult._(
         MiauUpdateStatus.available,
-        MiauUpdateRelease._(
+        installedVersion: localVersion,
+        latestVersion: manifest.version,
+        release: MiauUpdateRelease._(
           channel: channel,
           version: manifest.version,
           apkUri: expected,
@@ -382,7 +466,7 @@ class MiauUpdateClient {
         ),
       );
     } catch (_) {
-      return _unavailable;
+      return unavailable();
     }
   }
 }

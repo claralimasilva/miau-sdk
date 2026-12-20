@@ -4,7 +4,7 @@ import 'dart:io';
 import 'miau_update.dart';
 import 'miau_update_transport_policy.dart';
 
-/// Credential-free HTTPS for the SDK's canonical, public GitHub feeds.
+/// Credential-free HTTPS for the SDK's canonical, public update feeds.
 Future<MiauUpdateResponse> fetchPublicMiauManifest(Uri uri) async {
   if (!isCanonicalMiauManifest(uri)) {
     throw const FormatException('Endereço do manifesto inválido.');

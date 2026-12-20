@@ -14,7 +14,16 @@ bool _cleanHttps(Uri uri) =>
 bool _canonicalPath(Uri uri) =>
     uri.toString() == Uri.https(uri.host, uri.path).toString();
 
+/// Exact, credential-free URL for a dedicated public metadata deployment.
+bool isMiauVersionOnlyFeed(Uri uri) =>
+    _cleanHttps(uri) &&
+    !uri.hasQuery &&
+    _canonicalPath(uri) &&
+    RegExp(r'^[a-z0-9][a-z0-9-]*\.vercel\.app$').hasMatch(uri.host) &&
+    uri.path == '/version.json';
+
 bool isCanonicalMiauManifest(Uri uri) {
+  if (isMiauVersionOnlyFeed(uri)) return true;
   if (!_cleanHttps(uri) || uri.hasQuery || !_canonicalPath(uri)) return false;
   final segments = uri.pathSegments;
   if (uri.host == 'github.com') {
