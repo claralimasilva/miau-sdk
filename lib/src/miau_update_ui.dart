@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'miau_update.dart';
 
@@ -26,8 +26,9 @@ class MiauUpdateNotice {
     try {
       final result = await client.check(channel: channel);
       final release = result.release;
-      if (result.status != MiauUpdateStatus.available || release == null)
+      if (result.status != MiauUpdateStatus.available || release == null) {
         return;
+      }
       final key =
           'miau-update:${client.config.packageName}:${channel.name}:'
           '${release.version}:${release.versionCode ?? 'legacy'}';
