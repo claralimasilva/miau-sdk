@@ -45,8 +45,7 @@ class MiauUpdateNotice {
   }
 }
 
-/// Optional Settings controls for side-loaded Android apps. Never opens a
-/// release until the user presses its download button.
+/// Optional Settings for side-loaded Android apps. No browser fallback.
 class MiauUpdateSettings extends StatefulWidget {
   const MiauUpdateSettings({
     super.key,
@@ -67,6 +66,7 @@ class _MiauUpdateSettingsState extends State<MiauUpdateSettings> {
   bool _busy = true;
   bool _opening = false;
   bool _openFailed = false;
+  double? _progress;
   int _generation = 0;
 
   @override
@@ -114,8 +114,16 @@ class _MiauUpdateSettingsState extends State<MiauUpdateSettings> {
     setState(() {
       _opening = true;
       _openFailed = false;
+      _progress = null;
     });
-    final opened = await widget.client.openApk(result);
+    final opened = await widget.client.downloadAndInstall(
+      result,
+      onProgress: (progress) {
+        if (mounted && generation == _generation) {
+          setState(() => _progress = progress);
+        }
+      },
+    );
     if (!mounted || generation != _generation) return;
     setState(() {
       _openFailed = !opened;
@@ -131,9 +139,7 @@ class _MiauUpdateSettingsState extends State<MiauUpdateSettings> {
       return const SizedBox.shrink();
     }
     final latest = result?.latestVersion ?? 'Não foi possível consultar';
-    final privateRelease =
-        widget.channel == MiauUpdateChannel.official &&
-        widget.client.config.publicVersionUri != null;
+    final canDownload = widget.client.canDownloadInApp;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -145,14 +151,23 @@ class _MiauUpdateSettingsState extends State<MiauUpdateSettings> {
         Text('Versão instalada: ${_installedVersion ?? '—'}'),
         if (!_busy) Text('Versão mais recente: $latest'),
         if (!_busy && result?.status == MiauUpdateStatus.available)
-          FilledButton(
-            onPressed: _opening ? null : () => _open(result!),
-            child: Text(privateRelease ? 'Abrir no GitHub' : 'Baixar APK'),
+          if (canDownload)
+            FilledButton(
+              onPressed: _opening ? null : () => _open(result!),
+              child: const Text('Atualizar'),
+            )
+          else
+            const Text('Download dentro do app indisponível.'),
+        if (_opening) ...[
+          Text(
+            _progress == null
+                ? 'Baixando atualização…'
+                : 'Baixando atualização… ${(_progress! * 100).round()}%',
           ),
+          LinearProgressIndicator(value: _progress),
+        ],
         if (_openFailed)
-          const Text(
-            'Não foi possível abrir. Verifique a atualização novamente.',
-          ),
+          const Text('Não foi possível baixar ou instalar. Tente novamente.'),
       ],
     );
   }

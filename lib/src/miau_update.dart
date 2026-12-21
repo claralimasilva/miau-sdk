@@ -226,6 +226,14 @@ class _ChannelState {
   DateTime? blockedUntil;
 }
 
+/// Trusted host adapter: downloads to private storage, verifies the APK and
+/// opens only the Android installer. Return true if Android accepted the intent.
+typedef MiauAndroidUpdate = Future<bool> Function({
+  required MiauUpdateRelease release,
+  required MiauInstalledBuild installed,
+  required void Function(double?) onProgress,
+});
+
 /// Optional client for Android sideloaded builds. Nothing runs at import or
 /// construction; apps opt into checks and a visible user-triggered open action.
 /// Injected transport must be public, bounded and enforce safe redirects.
@@ -235,6 +243,7 @@ class MiauUpdateClient {
     required MiauReadInstalledBuild readPackage,
     required MiauUpdateFetch fetchManifest,
     Future<bool> Function(Uri)? launch,
+    MiauAndroidUpdate? androidUpdate,
     MiauUpdateManifest Function(String)? parseManifest,
     DateTime Function()? now,
     bool Function()? isAndroidRelease,
@@ -246,6 +255,7 @@ class MiauUpdateClient {
          readPackage: readPackage,
          fetchManifest: fetchManifest,
          launch: launch,
+         androidUpdate: androidUpdate,
        ),
        _parse = parseManifest ?? MiauUpdateManifest.parse,
        _now = now ?? DateTime.now,
@@ -259,11 +269,15 @@ class MiauUpdateClient {
   }
 
   final MiauUpdateConfig config;
+  bool _downloading = false;
+
+  bool get canDownloadInApp => _supported && _adapters.androidUpdate != null;
   final Duration successCooldown, failureCooldown, timeout;
   final ({
     MiauReadInstalledBuild readPackage,
     MiauUpdateFetch fetchManifest,
     Future<bool> Function(Uri)? launch,
+    MiauAndroidUpdate? androidUpdate,
   })
   _adapters;
   final MiauUpdateManifest Function(String) _parse;
@@ -318,6 +332,64 @@ class MiauUpdateClient {
     }
   }
 
+  /// Call from a visible user action; never falls back to a browser.
+  Future<bool> downloadAndInstall(
+    MiauUpdateResult result, {
+    required void Function(double?) onProgress,
+  }) async {
+    final release = result.release;
+    final adapter = _adapters.androidUpdate;
+    if (!_supported ||
+        adapter == null ||
+        release == null ||
+        _downloading ||
+        !identical(_states[release.channel]?.result, result)) {
+      return false;
+    }
+    _downloading = true;
+    try {
+      final installed = await _adapters.readPackage().timeout(timeout);
+      final installedVersion = _MiauVersion.parse(installed.version);
+      final targetVersion = _MiauVersion.parse(release.version)!;
+      final currentCode = installed.versionCode;
+      final targetCode = release.versionCode;
+      if (!_supported ||
+          !identical(_states[release.channel]?.result, result) ||
+          installed.packageName != config.packageName ||
+          installedVersion == null ||
+          (targetCode == null
+              ? targetVersion.compareTo(installedVersion) <= 0
+              : currentCode == null ||
+                    currentCode <= 0 ||
+                    targetCode <= currentCode ||
+                    targetVersion.compareTo(installedVersion) < 0)) {
+        return false;
+      }
+      var active = true;
+      try {
+        return await adapter(
+          release: release,
+          installed: installed,
+          onProgress: (progress) {
+            if (!active) return;
+            onProgress(
+              progress != null && progress.isFinite
+                  ? progress.clamp(0.0, 1.0).toDouble()
+                  : null,
+            );
+          },
+        );
+      } finally {
+        active = false;
+      }
+    } catch (_) {
+      return false;
+    } finally {
+      _downloading = false;
+    }
+  }
+
+  /// Legacy external navigation for existing integrations.
   /// Call only in the app's explicit Download button handler. It opens the
   /// verified release URL externally; it never fetches or installs an APK.
   Future<bool> openApk(MiauUpdateResult result) async {

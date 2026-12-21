@@ -19,6 +19,7 @@ MiauUpdateClient _client({
   Map<String, Object> metadata = _metadata,
   Future<MiauUpdateResponse> Function(Uri)? fetch,
   Future<bool> Function(Uri)? launch,
+  MiauAndroidUpdate? androidUpdate,
   bool supported = true,
   int code = 100,
 }) => MiauUpdateClient(
@@ -43,6 +44,7 @@ MiauUpdateClient _client({
         return MiauUpdateResponse(200, jsonEncode(metadata));
       },
   launch: launch,
+  androidUpdate: androidUpdate,
 );
 
 void main() {
@@ -140,18 +142,23 @@ void main() {
     });
   });
 
-  testWidgets('Ajustes mostra as versões e só abre após tocar', (tester) async {
-    final opened = <Uri>[];
-    var calls = 0;
+  testWidgets('Ajustes baixa dentro do app após tocar', (tester) async {
+    final finished = Completer<bool>();
+    var downloads = 0;
+    var navigations = 0;
     final client = _client(
-      fetch: (_) async {
-        calls++;
-        return MiauUpdateResponse(200, jsonEncode(_metadata));
-      },
-      launch: (uri) async {
-        opened.add(uri);
+      launch: (_) async {
+        navigations++;
         return true;
       },
+      androidUpdate:
+          ({required release, required installed, required onProgress}) {
+            expect(release.versionCode, 110);
+            expect(installed.packageName, 'app.miau.test');
+            downloads++;
+            onProgress(0.5);
+            return finished.future;
+          },
     );
     await tester.pumpWidget(
       MaterialApp(
@@ -161,13 +168,26 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Versão instalada: 1.0.0'), findsOneWidget);
     expect(find.text('Versão mais recente: 2.0.0'), findsOneWidget);
-    expect(opened, isEmpty);
-    await tester.tap(find.text('Verificar atualização'));
+    expect(downloads, 0);
+    await tester.tap(find.text('Atualizar'));
+    await tester.pump();
+    expect(find.text('Baixando atualização… 50%'), findsOneWidget);
+    expect(downloads, 1);
+    expect(navigations, 0);
+    finished.complete(true);
     await tester.pumpAndSettle();
-    expect(calls, 2);
-    await tester.tap(find.text('Abrir no GitHub'));
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+  });
+
+  testWidgets('sem adaptador não oferece abrir GitHub', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: MiauUpdateSettings(client: _client())),
+      ),
+    );
     await tester.pumpAndSettle();
-    expect(opened, hasLength(1));
+    expect(find.text('Download dentro do app indisponível.'), findsOneWidget);
+    expect(find.text('Atualizar'), findsNothing);
   });
 
   testWidgets('offline preserva versão instalada; fora do Android, oculta', (
