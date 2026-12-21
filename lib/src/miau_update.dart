@@ -251,11 +251,11 @@ class MiauUpdateClient {
     this.successCooldown = const Duration(hours: 6),
     this.failureCooldown = const Duration(minutes: 15),
     this.timeout = const Duration(seconds: 12),
-  }) : _androidUpdate = androidUpdate,
-       _adapters = (
+  }) : _adapters = (
          readPackage: readPackage,
          fetchManifest: fetchManifest,
          launch: launch,
+         androidUpdate: androidUpdate,
        ),
        _parse = parseManifest ?? MiauUpdateManifest.parse,
        _now = now ?? DateTime.now,
@@ -269,15 +269,15 @@ class MiauUpdateClient {
   }
 
   final MiauUpdateConfig config;
-  final MiauAndroidUpdate? _androidUpdate;
   bool _downloading = false;
 
-  bool get canDownloadInApp => _supported && _androidUpdate != null;
+  bool get canDownloadInApp => _supported && _adapters.androidUpdate != null;
   final Duration successCooldown, failureCooldown, timeout;
   final ({
     MiauReadInstalledBuild readPackage,
     MiauUpdateFetch fetchManifest,
     Future<bool> Function(Uri)? launch,
+    MiauAndroidUpdate? androidUpdate,
   })
   _adapters;
   final MiauUpdateManifest Function(String) _parse;
@@ -338,7 +338,7 @@ class MiauUpdateClient {
     required void Function(double?) onProgress,
   }) async {
     final release = result.release;
-    final adapter = _androidUpdate;
+    final adapter = _adapters.androidUpdate;
     if (!_supported ||
         adapter == null ||
         release == null ||
