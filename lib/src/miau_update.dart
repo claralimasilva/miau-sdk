@@ -339,7 +339,10 @@ class MiauUpdateClient {
   }) async {
     final release = result.release;
     final adapter = _androidUpdate;
-    if (!_supported || adapter == null || release == null || _downloading ||
+    if (!_supported ||
+        adapter == null ||
+        release == null ||
+        _downloading ||
         !identical(_states[release.channel]?.result, result)) {
       return false;
     }
@@ -356,9 +359,10 @@ class MiauUpdateClient {
           installedVersion == null ||
           (targetCode == null
               ? targetVersion.compareTo(installedVersion) <= 0
-              : currentCode == null || currentCode <= 0 ||
-                  targetCode <= currentCode ||
-                  targetVersion.compareTo(installedVersion) < 0)) {
+              : currentCode == null ||
+                    currentCode <= 0 ||
+                    targetCode <= currentCode ||
+                    targetVersion.compareTo(installedVersion) < 0)) {
         return false;
       }
       var active = true;
@@ -368,9 +372,11 @@ class MiauUpdateClient {
           installed: installed,
           onProgress: (progress) {
             if (!active) return;
-            onProgress(progress != null && progress.isFinite
-                ? progress.clamp(0.0, 1.0).toDouble()
-                : null);
+            onProgress(
+              progress != null && progress.isFinite
+                  ? progress.clamp(0.0, 1.0).toDouble()
+                  : null,
+            );
           },
         );
       } finally {

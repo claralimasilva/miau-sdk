@@ -151,13 +151,14 @@ void main() {
         navigations++;
         return true;
       },
-      androidUpdate: ({required release, required installed, required onProgress}) {
-        expect(release.versionCode, 110);
-        expect(installed.packageName, 'app.miau.test');
-        downloads++;
-        onProgress(0.5);
-        return finished.future;
-      },
+      androidUpdate:
+          ({required release, required installed, required onProgress}) {
+            expect(release.versionCode, 110);
+            expect(installed.packageName, 'app.miau.test');
+            downloads++;
+            onProgress(0.5);
+            return finished.future;
+          },
     );
     await tester.pumpWidget(
       MaterialApp(

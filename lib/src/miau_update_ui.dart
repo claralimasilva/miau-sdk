@@ -159,15 +159,15 @@ class _MiauUpdateSettingsState extends State<MiauUpdateSettings> {
           else
             const Text('Download dentro do app indisponível.'),
         if (_opening) ...[
-          Text(_progress == null
-              ? 'Baixando atualização…'
-              : 'Baixando atualização… ${(_progress! * 100).round()}%'),
+          Text(
+            _progress == null
+                ? 'Baixando atualização…'
+                : 'Baixando atualização… ${(_progress! * 100).round()}%',
+          ),
           LinearProgressIndicator(value: _progress),
         ],
         if (_openFailed)
-          const Text(
-            'Não foi possível baixar ou instalar. Tente novamente.',
-          ),
+          const Text('Não foi possível baixar ou instalar. Tente novamente.'),
       ],
     );
   }
