@@ -1,6 +1,6 @@
 # Atualização Android opcional
 
-O SDK não consulta servidores ao importar ou criar o cliente. Só habilite este módulo nos apps Android que distribuem APK fora da Play Store. Ele não baixa nem instala APKs: **o botão que o app oferece** abre externamente o endereço do arquivo em uma release previamente anunciada. Na PWA, em debug e nas demais plataformas, o cliente padrão retorna `unsupported`. Publique o web app pelo fluxo próprio e nunca ofereça APK na versão web.
+O SDK não consulta servidores ao importar ou criar o cliente. Só habilite este módulo nos apps Android que distribuem APK fora da Play Store. O padrão é baixar o APK no app, mostrar o progresso e abrir somente a confirmação nativa do Android, como no Miau Treino. O SDK recebe um adaptador nativo do app e não abre a página da release como alternativa. Na PWA, em debug e nas demais plataformas, o cliente padrão retorna `unsupported`. Publique o web app pelo fluxo próprio e nunca ofereça APK na versão web.
 
 ~~~dart
 final updates = MiauUpdateClient(
@@ -20,13 +20,13 @@ final updates = MiauUpdateClient(
     );
   },
   fetchManifest: fetchPublicMiauManifest,
-  launch: (uri) => launchUrl(uri, mode: LaunchMode.externalApplication),
+  androidUpdate: downloadVerifiedApkAndOpenAndroidInstaller,
 );
 
 final resultado = await updates.check(); // Pode ser chamado no app/resume.
 // Em Configurações: await updates.check(manual: true);
 // Só no onPressed do botão "Baixar APK" do aviso:
-// await updates.openApk(resultado);
+// await updates.downloadAndInstall(resultado, onProgress: atualizarProgresso);
 ~~~
 
 Mantenha uma única instância para aproveitar o cache em memória e a deduplicação de chamadas em andamento. O cliente respeita 6 horas após uma resposta bem-sucedida e 15 minutos após falha. A verificação manual ignora o cache comum, mas respeita `Retry-After` em 429/503. Um problema de rede não deve bloquear abertura do app.
@@ -51,10 +51,18 @@ Para avisar dentro do app, crie um `MiauUpdateNotice(client: updates, wasShown: 
 
 ## Repositório privado e atualização do feed
 
-Para manter o APK privado e consultar apenas a versão, configure `publicVersionUri` com o endereço fixo de um projeto Vercel dedicado, no formato `https://seu-app-versao.vercel.app/version.json`. Use o mesmo `manifestApp` na publicação e no app (quando omitido, é o nome do repo). Para tags como `miauyomi-v2.0.0`, configure `versionTagPrefix: 'miauyomi-v'`. O feed oficial aceita somente os quatro campos abaixo, stable com código Android real e ascendente. Não aceita URL de download, tokens, notas ou redirecionamentos. O botão abre a página da release no GitHub, onde só quem tem acesso ao repo pode baixar; não transmite credenciais nem torna o APK público.
+Para manter o APK privado e consultar apenas a versão, configure `publicVersionUri` com o endereço fixo de um projeto Vercel dedicado, no formato `https://seu-app-versao.vercel.app/version.json`. Use o mesmo `manifestApp` na publicação e no app (quando omitido, é o nome do repo). Para tags como `miauyomi-v2.0.0`, configure `versionTagPrefix: 'miauyomi-v'`. O feed oficial aceita somente os quatro campos abaixo, stable com código Android real e ascendente. Não aceita URL de download, tokens, notas ou redirecionamentos. O feed anuncia apenas a versão: o adaptador deve baixar por uma entrega privada autenticada, com autorização para o APK exato. Sem entrega autorizada, o download fica indisponível; não abre o GitHub como fallback.
 
 ~~~json
 {"schema":1,"app":"seu-app","tag":"v1.2.0","versionCode":10200}
 ~~~
 
 O cliente assume que o feed anuncia apenas artefatos publicados. No workflow do app, avance o feed **depois** de publicar a release estável não rascunho e baixar de volta o asset oficial. Confira o SHA-256 desse arquivo, ID do pacote, versão/código Android e certificado com `apksigner verify`, usando a impressão digital esperada definida fora do APK. Se o upload ou qualquer verificação falhar, mantenha a versão anterior. Uma tag sozinha não conta como publicação. As credenciais de CI ficam no servidor, e o deploy do feed publica só o JSON. O SDK não altera releases, não valida os bytes do arquivo no navegador e não instala o APK.
+
+## Contrato do adaptador Android
+
+- Receba somente a release validada pelo cliente. Faça download em armazenamento privado e informe progresso de 0 a 1 (ou null se o tamanho for desconhecido). Limite tamanho e tempo; descarte o arquivo parcial ou inválido. Para releases públicas, use HTTPS e só aceite os redirecionamentos esperados do GitHub para o asset oficial; não encaminhe autorização a outro host.
+- É responsabilidade do adaptador comparar SHA-256 com o digest oficial, examinar o APK completo e conferir pacote, versão e código esperados, código maior que o instalado e o certificado contra o app instalado ou uma impressão digital fixada e confiável. Em manifestos legados exija a versão e confira que o código real do APK aumenta. Nunca trate o hash de um manifesto como verificação dos bytes por si só. Falhe de forma segura quando não puder validar.
+- Exponha somente o APK verificado ao instalador via URI de conteúdo temporário ou PackageInstaller. Deixe confirmação e permissões com o Android; não instale silenciosamente. Valide outra vez se o APK for preparado para instalar mais tarde.
+- Para repositórios privados, use entrega autenticada com autorização por usuário e aplicativo, endpoint próprio e de escopo restrito e resposta de curta duração. Nunca embuta um token GitHub, segredo do servidor ou credenciais de assinatura. Repositório privado não significa que o APK pode ser redistribuído em um local público.
+- Sucesso no callback significa que a confirmação nativa foi solicitada, não que o usuário aceitou ou que o Android instalou. Use MiauUpdateSettings para o progresso; integrações antigas de openApk são legadas e não são chamadas pelo componente.
