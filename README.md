@@ -15,6 +15,8 @@ Importar o SDK não inicia login, abre links, faz chamadas de rede ou altera arq
 
 ## Usar em um app novo
 
+**Antes de começar:** leia o [checklist de padrões para novos Miau Apps](docs/padrao-novos-apps.md) e as [instruções para agentes](AGENTS.md). Inclua a referência no `AGENTS.md` do novo repositório. O checklist também distingue os módulos já disponíveis dos contratos que ainda precisam de implementação no consumidor.
+
 O SDK usa o [Material separado do Flutter 3.50](https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui). O app consumidor deve declarar `material_ui` para os próprios imports; apps legados não devem misturar os dois tipos de tema.
 
 Depois da revisão, adicione o pacote apontando para um commit ou tag que você tenha testado. Não dependa de `main` para builds de produção.
