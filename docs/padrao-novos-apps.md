@@ -128,6 +128,7 @@ stacks seguem o mesmo contrato comportamental, sem importar Flutter.
   ações secundárias em menus com rótulos claros, detalhes sob demanda,
   popups com altura/largura limitada e rolagem interna. Responsividade
   real para celular e desktop quando oferecidos.
+- [ ] Botões e ações equivalentes nunca ficam colados: use o token `MiauSpacing.buttonGap` (8 dp) entre controles adjacentes e entre linhas; se a largura não comportar os rótulos, quebre em outra linha com o mesmo espaçamento (`MiauActionGroup`/`Wrap`). Separe grupos de ações por pelo menos 12 dp, preserve áreas de toque de 48 dp e não comprima os textos. Validar com fontes ampliadas, 320 dp, orientação e desktop.
 - [ ] Automatizar o que não exige decisão; mensagens técnicas e avisos
   redundantes ficam fora da interface comum. Mostrar erro útil somente
   quando precisa de ação, com próxima etapa compreensível. Preservar

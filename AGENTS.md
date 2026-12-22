@@ -13,6 +13,7 @@ e os guias dos módulos que serão usados.
 - Priorize notificações que funcionem quando preciso, sincronização
   automática e segura, atualização direta com APK oficial assinado,
   economia de bateria/rede, e interface simples e consistente.
+- Use `MiauSpacing.buttonGap` (8 dp) e `MiauActionGroup` para ações adjacentes, mantendo a mesma distância quando envolverem outra linha. Use `actionGroupGap` (12 dp) entre grupos, sem colar botões nem reduzir áreas de toque.
 - Respeite escolhas do usuário, autorizações nativas e privacidade;
   automatize detalhes técnicos dispensáveis, não consentimentos.
 - Preserve pacote, assinatura, contas e dados. Não altere billing,

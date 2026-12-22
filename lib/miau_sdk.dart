@@ -2,6 +2,7 @@
 library;
 
 export 'src/miau_account.dart';
+export 'src/miau_spacing.dart';
 export 'src/miau_theme.dart';
 export 'src/miau_update.dart';
 export 'src/miau_update_transport.dart';
