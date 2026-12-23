@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "evictions": [
+    {
+      "name": "nada sai enquanto couber",
+      "maxBytes": 100,
+      "items": [{"key": "a", "bytes": 60, "lastUsed": 1}, {"key": "b", "bytes": 40, "lastUsed": 2}],
+      "expect": []
+    },
+    {
+      "name": "sai o usado há mais tempo, não o mais antigo na lista",
+      "maxBytes": 100,
+      "items": [{"key": "a", "bytes": 50, "lastUsed": 9}, {"key": "b", "bytes": 50, "lastUsed": 2}, {"key": "c", "bytes": 10, "lastUsed": 5}],
+      "expect": ["b"]
+    },
+    {
+      "name": "o limite é por tamanho, não por quantidade",
+      "maxBytes": 100,
+      "items": [{"key": "a", "bytes": 1, "lastUsed": 1}, {"key": "b", "bytes": 1, "lastUsed": 2}, {"key": "c", "bytes": 1, "lastUsed": 3}],
+      "expect": []
+    },
+    {
+      "name": "alvo menor abre folga",
+      "maxBytes": 100,
+      "targetBytes": 50,
+      "items": [{"key": "a", "bytes": 40, "lastUsed": 1}, {"key": "b", "bytes": 40, "lastUsed": 2}, {"key": "c", "bytes": 40, "lastUsed": 3}],
+      "expect": ["a", "b"]
+    },
+    {
+      "name": "empate de uso é decidido pela chave",
+      "maxBytes": 10,
+      "items": [{"key": "b", "bytes": 10, "lastUsed": 1}, {"key": "a", "bytes": 10, "lastUsed": 1}],
+      "expect": ["a"]
+    },
+    {
+      "name": "item maior que o limite sai antes dos demais",
+      "maxBytes": 100,
+      "items": [{"key": "a", "bytes": 50, "lastUsed": 1}, {"key": "enorme", "bytes": 101, "lastUsed": 9}],
+      "expect": ["enorme"]
+    },
+    {
+      "name": "protegido não sai, mas conta no total",
+      "maxBytes": 100,
+      "protect": ["a"],
+      "items": [{"key": "a", "bytes": 80, "lastUsed": 1}, {"key": "b", "bytes": 30, "lastUsed": 2}],
+      "expect": ["b"]
+    }
+  ],
+  "responses": [
+    {"name": "sucesso", "status": 200, "expect": "success"},
+    {"name": "não encontrado não é falha", "status": 404, "expect": "notFound"},
+    {"name": "removido", "status": 410, "expect": "notFound"},
+    {"name": "não encontrado no corpo", "status": 200, "notFoundInBody": true, "expect": "notFound"},
+    {"name": "limite excedido", "status": 429, "expect": "rateLimited"},
+    {"name": "limite excedido no corpo", "status": 200, "quotaInBody": true, "expect": "rateLimited"},
+    {"name": "limite no corpo vence o status", "status": 502, "quotaInBody": true, "expect": "rateLimited"},
+    {"name": "erro do servidor", "status": 503, "expect": "providerFailure"},
+    {"name": "tempo esgotado no provedor", "status": 408, "expect": "providerFailure"},
+    {"name": "sem resposta", "status": null, "expect": "providerFailure"},
+    {"name": "corpo inválido", "status": 200, "invalidBody": true, "expect": "providerFailure"},
+    {"name": "chave inválida", "status": 401, "expect": "rejected"},
+    {"name": "pedido inválido", "status": 400, "expect": "rejected"},
+    {"name": "redirecionamento não seguido", "status": 302, "expect": "rejected"}
+  ],
+  "outcomes": [
+    {"outcome": "success", "countsAsFailure": false, "resetsFailures": true, "canUseStale": false, "ttlMs": 604800000},
+    {"outcome": "notFound", "countsAsFailure": false, "resetsFailures": true, "canUseStale": false, "ttlMs": 21600000},
+    {"outcome": "rateLimited", "countsAsFailure": false, "resetsFailures": false, "canUseStale": true, "ttlMs": null},
+    {"outcome": "providerFailure", "countsAsFailure": true, "resetsFailures": false, "canUseStale": true, "ttlMs": null},
+    {"outcome": "rejected", "countsAsFailure": false, "resetsFailures": false, "canUseStale": false, "ttlMs": null}
+  ],
+  "freshness": [
+    {"name": "acabou de ser guardado", "storedAt": 1000, "now": 1000, "ttlMs": 21600000, "expect": true},
+    {"name": "um instante antes de 6 horas", "storedAt": 0, "now": 21599999, "ttlMs": 21600000, "expect": true},
+    {"name": "ao completar 6 horas", "storedAt": 0, "now": 21600000, "ttlMs": 21600000, "expect": false},
+    {"name": "data no futuro", "storedAt": 2000, "now": 1000, "ttlMs": 21600000, "expect": false}
+  ]
+}

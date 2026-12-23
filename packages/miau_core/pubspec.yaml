@@ -1,0 +1,11 @@
+name: miau_core
+description: Regras comuns dos apps Miau em Dart puro, sem Flutter e sem I/O.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: '>=3.14.0 <4.0.0'
+
+dev_dependencies:
+  lints: ^6.1.0
+  test: ^1.32.0
