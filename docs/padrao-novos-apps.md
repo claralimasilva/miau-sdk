@@ -6,7 +6,8 @@ Atualizado em 22/12/2026 a partir dos aprendizados do ecossistema.
 
 **Não confunda padrão desejado com módulo pronto.** O SDK Flutter já oferece
 tema, welcome, Conta Miau por adaptadores, registro de termos/privacidade,
-cliente/UI de atualização e kit de CI. As integrações específicas do dispositivo,
+cliente/UI de atualização e kit de CI. O pacote [`miau_core`](../packages/miau_core/README.md)
+oferece as regras de mesclagem e de cache, sem I/O. As integrações específicas do dispositivo,
 servidor, sincronização, push e ciclo de vida ainda precisam ser implementadas
 e testadas no consumidor quando aplicáveis. Apps Kotlin, Java/WebView e outros
 stacks seguem o mesmo contrato comportamental, sem importar Flutter.
@@ -14,6 +15,8 @@ stacks seguem o mesmo contrato comportamental, sem importar Flutter.
 ## Antes de começar
 
 - [ ] Ler [README](../README.md), este guia e o [kit de CI](ci-release-kit.md).
+  Antes de implementar cada parte, ler a seção dela em
+  [Padrões técnicos](padroes-tecnicos.md), com os erros já cometidos.
   Fixar um commit/tag revisado do SDK, compatível com as versões Flutter/Dart
   do app. Não copiar o código de outro app com seus identificadores, tokens
   ou configurações particulares; reutilizar módulos/adaptadores.
@@ -35,7 +38,8 @@ stacks seguem o mesmo contrato comportamental, sem importar Flutter.
   de usuários existentes e configurações do Android/iOS/navegador.
 - [ ] Push social/convites/avisos relevantes deve funcionar com o app fechado
   quando instalado, autenticado e autorizado. Registrar/remover o token no
-  ciclo correto da sessão; deduplicar e respeitar privacidade.
+  ciclo correto da sessão; deduplicar e respeitar privacidade. Token trocado
+  pelo sistema: [registrar em segundo plano](padroes-tecnicos.md#5-bateria-e-push).
 - [ ] Tocar abre a tela correspondente, inclusive com o app frio, em outra
   aba ou retomado. Não gerar notificação redundante de treino/descanso quando
   a própria tela já está em primeiro plano. Avisos persistentes ficam na
@@ -60,6 +64,7 @@ stacks seguem o mesmo contrato comportamental, sem importar Flutter.
   internet. Não enviar/restaurar snapshot inteiro manualmente como único
   mecanismo de sincronização. Mesclar alterações independentes e não
   sobrescrever silenciosamente conflitos reais do mesmo registro.
+  Campo ausente não é exclusão. Regras em [Sincronização](padroes-tecnicos.md#1-sincronização).
 - [ ] Backup e restauração são recursos separados, não a sincronização.
   Se houver backup automático, definir intervalo, retenção, integridade e
   exclusão apropriados; não acumular arquivos indefinidamente. Separar
@@ -108,7 +113,7 @@ stacks seguem o mesmo contrato comportamental, sem importar Flutter.
   exercícios, por exemplo.
 - [ ] Preferir cache com validade, deduplicar chamadas simultâneas e limitar
   lotes, retries e paginação. Não recarregar telas inteiras ao trocar abas;
-  invalidar apenas dados alterados. Tarefas de atualização de clima e dados
+  invalidar apenas dados alterados ([regras de cache](padroes-tecnicos.md#2-cache-de-catálogo)). Tarefas de atualização de clima e dados
   visuais rodam apenas em primeiro plano quando aplicável (clima: primeira
   consulta e no máximo uma vez por hora; sem consultas com app fechado).
   Trabalhos essenciais autorizados, como push ou backup programado,
@@ -136,7 +141,8 @@ stacks seguem o mesmo contrato comportamental, sem importar Flutter.
   e opções de recuperação. Desfazer/confirmar quando o erro é fácil de
   cometer e difícil de reverter.
 - [ ] Testar acessibilidade, tema claro/escuro, layouts estreitos e largos,
-  scroll, estado vazio, loading, erro e navegação real. Usar captura ou
+  scroll, estado vazio, loading, erro e navegação real. Imagens no
+  [tamanho de uso](padroes-tecnicos.md#4-imagens). Usar captura ou
   interação de interface quando disponível; não inventar validação visual.
 
 ## Ordem para evoluir o SDK
@@ -146,7 +152,8 @@ stacks seguem o mesmo contrato comportamental, sem importar Flutter.
    pendências silenciosamente nos consumidores.
 2. Notificações: contratos de permissão, categorias, roteamento, registro e
    comportamento foreground/background.
-3. Conta Miau: contrato de sincronização incremental, conflitos e backup
+3. Conta Miau: regras de mesclagem já no `miau_core`; faltam o contrato de
+   sincronização incremental, a fila e o backup
    separado, preservando identidade e dados por app.
 4. Ciclo de vida, gestos, tela ligada, cronômetros e economia de rede/bateria.
 5. Componentes de interface responsivos, confirmação/desfazer e acabamento.

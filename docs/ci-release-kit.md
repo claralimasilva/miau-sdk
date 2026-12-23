@@ -65,7 +65,10 @@ publicação ou para burlar checks de branch.
 (árvore exata testada, associada ao run de PR) e deve preservá-la. O eventual
 reuso dessa prova em outros apps é um passo separado, com verificação de
 proveniência, tentativas e configuração exata; não use esta ferramenta para
-substituí-la.
+substituí-la. O Miauboxd usa outra prova: o hash da árvore Git mais o
+`pubspec.lock` resolvido, publicado como artefato pela PR e conferido na
+publicação (`scripts/ci_decisions.py`). Exige merge commit; squash e rebase
+validam tudo de novo. Veja [CI e publicação](padroes-tecnicos.md#6-ci-e-publicação).
 
 ## 3. Release: bloqueios que cada app preserva
 

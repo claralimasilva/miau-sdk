@@ -37,7 +37,7 @@ final result = mergeRecords(
   base: confirmed,      // última versão confirmada; null se não houver
   local: current,
   remote: downloaded,
-  lastSent: unconfirmed, // último envio sem confirmação; null se não houver
+  lastSent: heldWhenSending, // o que havia aqui no envio sem confirmação, ou null
   rule: workRule,
 );
 if (result.hasConflicts) {
@@ -70,8 +70,12 @@ a escolha da pessoa, chame de novo com `onConflict`, devolvendo
   um campo ausente com o valor padrão, a ausência vira uma exclusão explícita.
 - **Mescle também quando só o remoto mudou.** Substituir o local direto pelo
   remoto apaga o que um cliente antigo não enviou.
-- **`lastSent` é a cópia completa do envio.** Grave antes de enviar e descarte
-  quando a base for confirmada.
+- **`lastSent` é a cópia completa do que este aparelho tinha ao enviar**, não o
+  resultado mesclado que foi enviado. O resultado inclui mudanças de outros
+  aparelhos que talvez não tenham chegado a ser gravadas aqui; usá-lo faria a
+  falta delas parecer exclusão. Grave antes de enviar e descarte quando a base
+  for confirmada. Guarde junto o hash do que foi enviado: se o remoto for igual
+  a ele, o envio chegou e só a resposta se perdeu.
 - Excluir um registro de um lado e editar do outro é sempre conflito, com
   `fields` vazio.
 - A ordem de uma lista não gera conflito. `sort` só atua quando os dois lados

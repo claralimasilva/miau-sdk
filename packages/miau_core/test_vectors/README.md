@@ -15,7 +15,7 @@ muda quando o formato deixa de ser compatível: falhe se não for `1`.
 | `rule` | Nome em `rules`. Em `records`, vale para cada registro. |
 | `absence` | Só em `records`: `keep` ou `delete` (padrão) para registro ausente. |
 | `base`, `local`, `remote` | Entradas. `null` significa que não existe. |
-| `lastSent` | Último envio não confirmado. Se a chave faltar, é desconhecido. |
+| `lastSent` | O que o aparelho tinha no último envio não confirmado. Se a chave faltar, é desconhecido. |
 | `choose` | `local` ou `remote`: responde assim a todo conflito. Se faltar, ficam em aberto. |
 | `expect.value` | Resultado; em conflito aberto, contém o valor local. |
 | `expect.conflicts` | Lista ordenada de `{path, fields, kind}`. |

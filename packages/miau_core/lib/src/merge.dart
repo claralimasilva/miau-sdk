@@ -62,9 +62,10 @@ typedef ConflictResolver = MergeSide? Function(MergeConflict conflict);
 ///
 /// Sem [base], o que existe só de um lado é mantido e o que difere é conflito.
 ///
-/// [lastSent] é o registro completo que este aparelho tentou enviar por último
-/// e cuja confirmação não chegou. O que o remoto tem igual a ele é tratado como
-/// envio nosso, e o valor local atual vence. Descarte-o ao confirmar uma base.
+/// [lastSent] é o registro completo que este aparelho tinha ao fazer o último
+/// envio sem confirmação, e não o resultado mesclado que foi enviado. O que o
+/// remoto tem igual a ele é tratado como envio nosso, e o valor local atual
+/// vence. Descarte-o ao confirmar uma base.
 MergeResult<Map<String, Object?>?> mergeRecord({
   required Map<String, Object?>? base,
   required Map<String, Object?>? local,
@@ -87,7 +88,7 @@ MergeResult<Map<String, Object?>?> mergeRecord({
 /// Mescla uma coleção de registros por id, com as regras de [mergeRecord].
 ///
 /// [absence] diz o que significa um registro da base não estar em um lado.
-/// [lastSent] precisa ser a coleção completa do último envio.
+/// [lastSent] precisa ser a coleção completa que havia aqui no último envio.
 MergeResult<Map<String, Map<String, Object?>>> mergeRecords({
   required Map<String, Map<String, Object?>>? base,
   required Map<String, Map<String, Object?>> local,
