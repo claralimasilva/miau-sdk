@@ -55,6 +55,7 @@ MaterialApp(
 - [Conta Miau](docs/conta-miau.md): ligar o SDK ao cliente de sessão que o app já usa.
 - [Termos de Uso e Aviso de Privacidade](docs/miau-privacy.md): registrar versões, separar ciência de privacidade de consentimentos opcionais e preservar o modo visitante.
 - [Atualizações Android](docs/miau-update.md): escolher um canal, validar as versões e oferecer um download explícito.
+- [miau_core](packages/miau_core/README.md): pacote separado, em Dart puro, com regras de mesclagem e de cache.
 - [Teste de integração](test/sdk_consumer_test.dart): os módulos funcionando juntos com serviços simulados, sem rede ou conta real.
 
 ## Adotar em apps existentes

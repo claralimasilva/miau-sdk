@@ -1,0 +1,409 @@
+{
+  "schema": 1,
+  "rules": {
+    "work": {
+      "type": "record",
+      "fields": {
+        "history": {"type": "list", "key": ["at", "label"], "sortBy": "at"},
+        "episodeRatings": {"type": "map"},
+        "tags": {"type": "set", "sorted": true},
+        "favoriteEpisodes": {"type": "set", "sorted": true}
+      },
+      "groups": [["progress", "status", "total", "watched"]],
+      "absenceFor": {"reminder": "delete", "privateEpisodes": "delete"}
+    },
+    "settings": {
+      "type": "record",
+      "fields": {
+        "favorites": {"type": "set"},
+        "pinned": {"type": "set"},
+        "achievements": {"type": "map", "value": {"type": "min", "compare": "instant"}},
+        "collections": {"type": "list", "key": ["id"], "item": {"type": "record", "fields": {"items": {"type": "set"}}}}
+      }
+    },
+    "optionalSet": {
+      "type": "record",
+      "fields": {"marks": {"type": "set", "sorted": true}},
+      "absence": "delete"
+    }
+  },
+  "cases": [
+    {
+      "name": "relatório 1: cliente antigo sem favoritos, sem edição local",
+      "operation": "record",
+      "rule": "settings",
+      "base": {"favorites": ["a"], "theme": "claro"},
+      "local": {"favorites": ["a"], "theme": "claro"},
+      "remote": {"theme": "escuro"},
+      "expect": {"value": {"favorites": ["a"], "theme": "escuro"}, "conflicts": []}
+    },
+    {
+      "name": "relatório 1: cliente antigo sem favoritos, com edição local",
+      "operation": "record",
+      "rule": "settings",
+      "base": {"favorites": ["a"], "theme": "claro"},
+      "local": {"favorites": ["a", "b"], "theme": "claro"},
+      "remote": {"theme": "escuro"},
+      "expect": {"value": {"favorites": ["a", "b"], "theme": "escuro"}, "conflicts": []}
+    },
+    {
+      "name": "relatório 1: favoritos ausentes também na base",
+      "operation": "record",
+      "rule": "settings",
+      "base": {"theme": "claro"},
+      "local": {"favorites": ["a"], "theme": "claro"},
+      "remote": {"theme": "escuro"},
+      "expect": {"value": {"favorites": ["a"], "theme": "escuro"}, "conflicts": []}
+    },
+    {
+      "name": "relatório 1: lista vazia explícita apaga",
+      "operation": "record",
+      "rule": "settings",
+      "base": {"favorites": ["a"]},
+      "local": {"favorites": ["a"]},
+      "remote": {"favorites": []},
+      "expect": {"value": {"favorites": []}, "conflicts": []}
+    },
+    {
+      "name": "relatório 5: a mesma conquista fica com a data mais antiga",
+      "operation": "record",
+      "rule": "settings",
+      "base": {"achievements": {}},
+      "local": {"achievements": {"first": "2026-12-22T10:03:00.000Z"}},
+      "remote": {"achievements": {"first": "2026-12-22T10:00:00.000Z"}},
+      "expect": {"value": {"achievements": {"first": "2026-12-22T10:00:00.000Z"}}, "conflicts": []}
+    },
+    {
+      "name": "relatório 6: remoto igual ao último envio e local mudou depois",
+      "operation": "records",
+      "rule": "work",
+      "base": {"w1": {"rating": 2}},
+      "lastSent": {"w1": {"rating": 3}},
+      "local": {"w1": {"rating": 4}},
+      "remote": {"w1": {"rating": 3}},
+      "expect": {"value": {"w1": {"rating": 4}}, "conflicts": []}
+    },
+    {
+      "name": "relatório 6: sem o último envio, a mesma situação é conflito",
+      "operation": "records",
+      "rule": "work",
+      "base": {"w1": {"rating": 2}},
+      "local": {"w1": {"rating": 4}},
+      "remote": {"w1": {"rating": 3}},
+      "expect": {"value": {"w1": {"rating": 4}}, "conflicts": [{"path": ["w1"], "fields": ["rating"], "kind": "bothChanged"}]}
+    },
+    {
+      "name": "relatório 7: nota local e favorito remoto ficam os dois",
+      "operation": "records",
+      "rule": "work",
+      "base": {"w1": {"rating": 0, "favorite": false}},
+      "local": {"w1": {"rating": 4, "favorite": false}},
+      "remote": {"w1": {"rating": 0, "favorite": true}},
+      "expect": {"value": {"w1": {"rating": 4, "favorite": true}}, "conflicts": []}
+    },
+    {
+      "name": "último envio: edição desfeita depois de enviada continua desfeita",
+      "operation": "record",
+      "rule": "work",
+      "base": {"rating": 2, "tags": []},
+      "lastSent": {"rating": 3, "tags": ["x"]},
+      "local": {"rating": 2, "tags": []},
+      "remote": {"rating": 3, "tags": ["x"]},
+      "expect": {"value": {"rating": 2, "tags": []}, "conflicts": []}
+    },
+    {
+      "name": "último envio: outro aparelho editou outro campo por cima",
+      "operation": "record",
+      "rule": "work",
+      "base": {"rating": 2, "favorite": false},
+      "lastSent": {"rating": 3, "favorite": false},
+      "local": {"rating": 4, "favorite": false},
+      "remote": {"rating": 3, "favorite": true},
+      "expect": {"value": {"rating": 4, "favorite": true}, "conflicts": []}
+    },
+    {
+      "name": "último envio: outro aparelho mudou o mesmo campo",
+      "operation": "record",
+      "rule": "work",
+      "base": {"rating": 2},
+      "lastSent": {"rating": 3},
+      "local": {"rating": 4},
+      "remote": {"rating": 5},
+      "expect": {"value": {"rating": 4}, "conflicts": [{"path": [], "fields": ["rating"], "kind": "bothChanged"}]}
+    },
+    {
+      "name": "último envio: exclusão feita depois do envio vale",
+      "operation": "records",
+      "rule": "work",
+      "base": {"w1": {"rating": 2}},
+      "lastSent": {"w1": {"rating": 3}},
+      "local": {},
+      "remote": {"w1": {"rating": 3}},
+      "expect": {"value": {}, "conflicts": []}
+    },
+    {
+      "name": "lista só os campos que conflitam e mescla os outros",
+      "operation": "records",
+      "rule": "work",
+      "base": {"w1": {"rating": 1, "review": "", "favorite": false}},
+      "local": {"w1": {"rating": 2, "review": "boa", "favorite": false}},
+      "remote": {"w1": {"rating": 3, "review": "", "favorite": true}},
+      "expect": {"value": {"w1": {"rating": 2, "review": "boa", "favorite": true}}, "conflicts": [{"path": ["w1"], "fields": ["rating"], "kind": "bothChanged"}]}
+    },
+    {
+      "name": "a mesma mudança nos dois lados não é conflito",
+      "operation": "record",
+      "rule": "work",
+      "base": {"rating": 1},
+      "local": {"rating": 3},
+      "remote": {"rating": 3.0},
+      "expect": {"value": {"rating": 3}, "conflicts": []}
+    },
+    {
+      "name": "grupo: só um lado mexeu, vem inteiro dele",
+      "operation": "record",
+      "rule": "work",
+      "base": {"watched": [1], "progress": 1, "total": 3, "status": "active", "rating": 0},
+      "local": {"watched": [1], "progress": 1, "total": 3, "status": "active", "rating": 5},
+      "remote": {"watched": [1, 2, 3], "progress": 3, "total": 3, "status": "completed", "rating": 0},
+      "expect": {"value": {"watched": [1, 2, 3], "progress": 3, "total": 3, "status": "completed", "rating": 5}, "conflicts": []}
+    },
+    {
+      "name": "grupo: mudanças diferentes, mesmo em campos distintos, são conflito",
+      "operation": "record",
+      "rule": "work",
+      "base": {"watched": [1], "progress": 1, "total": 3, "status": "active"},
+      "local": {"watched": [1, 2], "progress": 2, "total": 3, "status": "active"},
+      "remote": {"watched": [1], "progress": 1, "total": 12, "status": "active"},
+      "expect": {"value": {"watched": [1, 2], "progress": 2, "total": 3, "status": "active"}, "conflicts": [{"path": [], "fields": ["progress", "status", "total", "watched"], "kind": "bothChanged"}]}
+    },
+    {
+      "name": "grupo: escolher o remoto leva todos os campos do grupo",
+      "operation": "record",
+      "rule": "work",
+      "choose": "remote",
+      "base": {"watched": [1], "progress": 1, "total": 3, "status": "active", "review": ""},
+      "local": {"watched": [1, 2], "progress": 2, "total": 3, "status": "active", "review": "boa"},
+      "remote": {"watched": [1, 3], "progress": 2, "total": 12, "status": "active", "review": ""},
+      "expect": {"value": {"watched": [1, 3], "progress": 2, "total": 12, "status": "active", "review": "boa"}, "conflicts": []}
+    },
+    {
+      "name": "grupo: o último envio também vale para o grupo inteiro",
+      "operation": "record",
+      "rule": "work",
+      "base": {"watched": [1], "progress": 1},
+      "lastSent": {"watched": [1, 2], "progress": 2},
+      "local": {"watched": [1, 2, 3], "progress": 3},
+      "remote": {"watched": [1, 2], "progress": 2},
+      "expect": {"value": {"watched": [1, 2, 3], "progress": 3}, "conflicts": []}
+    },
+    {
+      "name": "histórico: soma os itens dos dois lados em ordem de data",
+      "operation": "record",
+      "rule": "work",
+      "base": {"history": [{"at": "2026-01-01T00:00:00Z", "label": "a"}]},
+      "local": {"history": [{"at": "2026-01-01T00:00:00Z", "label": "a"}, {"at": "2026-01-03T00:00:00Z", "label": "c"}]},
+      "remote": {"history": [{"at": "2026-01-01T00:00:00Z", "label": "a"}, {"at": "2026-01-02T00:00:00Z", "label": "b"}]},
+      "expect": {"value": {"history": [{"at": "2026-01-01T00:00:00Z", "label": "a"}, {"at": "2026-01-02T00:00:00Z", "label": "b"}, {"at": "2026-01-03T00:00:00Z", "label": "c"}]}, "conflicts": []}
+    },
+    {
+      "name": "histórico: remoção em um lado e acréscimo no outro valem",
+      "operation": "record",
+      "rule": "work",
+      "base": {"history": [{"at": "1", "label": "a"}, {"at": "2", "label": "b"}]},
+      "local": {"history": [{"at": "2", "label": "b"}]},
+      "remote": {"history": [{"at": "1", "label": "a"}, {"at": "2", "label": "b"}, {"at": "3", "label": "c"}]},
+      "expect": {"value": {"history": [{"at": "2", "label": "b"}, {"at": "3", "label": "c"}]}, "conflicts": []}
+    },
+    {
+      "name": "histórico: itens repetidos são ocorrências separadas",
+      "operation": "record",
+      "rule": "work",
+      "base": {"history": [{"at": "1", "label": "a"}]},
+      "local": {"history": [{"at": "1", "label": "a"}, {"at": "1", "label": "a"}]},
+      "remote": {"history": [{"at": "1", "label": "a"}, {"at": "2", "label": "b"}]},
+      "expect": {"value": {"history": [{"at": "1", "label": "a"}, {"at": "1", "label": "a"}, {"at": "2", "label": "b"}]}, "conflicts": []}
+    },
+    {
+      "name": "histórico: o mesmo item alterado dos dois lados é conflito",
+      "operation": "record",
+      "rule": "work",
+      "base": {"history": [{"at": "1", "label": "a", "minutes": 10}]},
+      "local": {"history": [{"at": "1", "label": "a", "minutes": 20}]},
+      "remote": {"history": [{"at": "1", "label": "a", "minutes": 30}]},
+      "expect": {"value": {"history": [{"at": "1", "label": "a", "minutes": 20}]}, "conflicts": [{"path": ["history"], "fields": ["[\"1\",\"a\"]"], "kind": "bothChanged"}]}
+    },
+    {
+      "name": "mapa: chaves diferentes se somam, remoção vale",
+      "operation": "record",
+      "rule": "work",
+      "base": {"episodeRatings": {"1": 3, "2": 4}},
+      "local": {"episodeRatings": {"1": 5, "2": 4}},
+      "remote": {"episodeRatings": {"1": 3, "3": 2}},
+      "expect": {"value": {"episodeRatings": {"1": 5, "3": 2}}, "conflicts": []}
+    },
+    {
+      "name": "mapa: a mesma chave mudou dos dois lados",
+      "operation": "record",
+      "rule": "work",
+      "base": {"episodeRatings": {"1": 3}},
+      "local": {"episodeRatings": {"1": 5}},
+      "remote": {"episodeRatings": {"1": 4, "2": 1}},
+      "expect": {"value": {"episodeRatings": {"1": 5, "2": 1}}, "conflicts": [{"path": ["episodeRatings"], "fields": ["1"], "kind": "bothChanged"}]}
+    },
+    {
+      "name": "conjunto: cada elemento é decidido sozinho",
+      "operation": "record",
+      "rule": "work",
+      "base": {"favoriteEpisodes": [1, 2]},
+      "local": {"favoriteEpisodes": [1, 2, 10]},
+      "remote": {"favoriteEpisodes": [2, 9]},
+      "expect": {"value": {"favoriteEpisodes": [2, 9, 10]}, "conflicts": []}
+    },
+    {
+      "name": "conjunto: só o lado que reordenou define a ordem",
+      "operation": "record",
+      "rule": "settings",
+      "base": {"pinned": ["a", "b"]},
+      "local": {"pinned": ["a", "b", "c"]},
+      "remote": {"pinned": ["b", "a"]},
+      "expect": {"value": {"pinned": ["b", "a", "c"]}, "conflicts": []}
+    },
+    {
+      "name": "conjunto ausente que significa vazio é mesclado por elemento",
+      "operation": "record",
+      "rule": "optionalSet",
+      "base": {"marks": [1]},
+      "local": {},
+      "remote": {"marks": [1, 2]},
+      "expect": {"value": {"marks": [2]}, "conflicts": []}
+    },
+    {
+      "name": "conjunto ausente que significa vazio continua ausente",
+      "operation": "record",
+      "rule": "optionalSet",
+      "base": {"marks": [1]},
+      "local": {},
+      "remote": {"marks": [1]},
+      "expect": {"value": {}, "conflicts": []}
+    },
+    {
+      "name": "menor valor: compara o instante, não o texto",
+      "operation": "record",
+      "rule": "settings",
+      "base": {"achievements": {}},
+      "local": {"achievements": {"first": "2026-12-22T10:00:00-03:00"}},
+      "remote": {"achievements": {"first": "2026-12-22T12:00:00Z"}},
+      "expect": {"value": {"achievements": {"first": "2026-12-22T12:00:00Z"}}, "conflicts": []}
+    },
+    {
+      "name": "menor valor: uma data mais nova nunca substitui a da base",
+      "operation": "record",
+      "rule": "settings",
+      "base": {"achievements": {"first": "2026-12-22T10:00:00Z"}},
+      "local": {"achievements": {"first": "2026-12-22T10:00:00Z"}},
+      "remote": {"achievements": {"first": "2026-12-22T10:03:00Z"}},
+      "expect": {"value": {"achievements": {"first": "2026-12-22T10:00:00Z"}}, "conflicts": []}
+    },
+    {
+      "name": "ausência como exclusão: campo removido some",
+      "operation": "record",
+      "rule": "work",
+      "base": {"title": "x", "reminder": {"at": "1"}},
+      "local": {"title": "x", "reminder": {"at": "1"}},
+      "remote": {"title": "x"},
+      "expect": {"value": {"title": "x"}, "conflicts": []}
+    },
+    {
+      "name": "ausência como exclusão: campo removido e editado é conflito",
+      "operation": "record",
+      "rule": "work",
+      "base": {"title": "x", "reminder": {"at": "1"}},
+      "local": {"title": "x", "reminder": {"at": "2"}},
+      "remote": {"title": "x"},
+      "expect": {"value": {"title": "x", "reminder": {"at": "2"}}, "conflicts": [{"path": [], "fields": ["reminder"], "kind": "deletedRemotely"}]}
+    },
+    {
+      "name": "campo desconhecido por um lado é preservado",
+      "operation": "record",
+      "rule": "work",
+      "base": {"title": "x", "future": {"v": 1}},
+      "local": {"title": "y"},
+      "remote": {"title": "x", "future": {"v": 1}},
+      "expect": {"value": {"title": "y", "future": {"v": 1}}, "conflicts": []}
+    },
+    {
+      "name": "registros: acréscimos e exclusões independentes",
+      "operation": "records",
+      "rule": "work",
+      "base": {"w1": {"rating": 1}, "w2": {"rating": 1}},
+      "local": {"w2": {"rating": 1}, "w3": {"rating": 3}},
+      "remote": {"w1": {"rating": 1}, "w4": {"rating": 4}},
+      "expect": {"value": {"w3": {"rating": 3}, "w4": {"rating": 4}}, "conflicts": []}
+    },
+    {
+      "name": "registros: excluído aqui e editado lá é conflito",
+      "operation": "records",
+      "rule": "work",
+      "base": {"w1": {"rating": 1}},
+      "local": {},
+      "remote": {"w1": {"rating": 2}},
+      "expect": {"value": {}, "conflicts": [{"path": ["w1"], "fields": [], "kind": "deletedLocally"}]}
+    },
+    {
+      "name": "registros: editado aqui e excluído lá é conflito",
+      "operation": "records",
+      "rule": "work",
+      "base": {"w1": {"rating": 1}},
+      "local": {"w1": {"rating": 2}},
+      "remote": {},
+      "expect": {"value": {"w1": {"rating": 2}}, "conflicts": [{"path": ["w1"], "fields": [], "kind": "deletedRemotely"}]}
+    },
+    {
+      "name": "registros: campo que o cliente antigo omitiu não conta como edição",
+      "operation": "records",
+      "rule": "work",
+      "base": {"w1": {"rating": 1, "favoriteEpisodes": [1]}},
+      "local": {},
+      "remote": {"w1": {"rating": 1}},
+      "expect": {"value": {}, "conflicts": []}
+    },
+    {
+      "name": "coleção parcial: registro ausente é preservado",
+      "operation": "records",
+      "rule": "work",
+      "absence": "keep",
+      "base": {"w1": {"rating": 1}},
+      "local": {"w1": {"rating": 1}},
+      "remote": {"w2": {"rating": 2}},
+      "expect": {"value": {"w1": {"rating": 1}, "w2": {"rating": 2}}, "conflicts": []}
+    },
+    {
+      "name": "sem base: une o que existe só de um lado e aponta o que difere",
+      "operation": "records",
+      "rule": "work",
+      "base": null,
+      "local": {"w1": {"rating": 1}, "w2": {"rating": 2, "tags": ["a"], "review": "boa"}},
+      "remote": {"w2": {"rating": 3, "tags": ["b"]}, "w3": {"rating": 3}},
+      "expect": {"value": {"w1": {"rating": 1}, "w2": {"rating": 2, "tags": ["a", "b"], "review": "boa"}, "w3": {"rating": 3}}, "conflicts": [{"path": ["w2"], "fields": ["rating"], "kind": "bothChanged"}]}
+    },
+    {
+      "name": "lista de registros: mescla cada item por id",
+      "operation": "record",
+      "rule": "settings",
+      "base": {"collections": [{"id": "c1", "name": "A", "items": ["w1"]}]},
+      "local": {"collections": [{"id": "c1", "name": "B", "items": ["w1", "w2"]}]},
+      "remote": {"collections": [{"id": "c1", "name": "A", "items": ["w3"]}, {"id": "c2", "name": "C", "items": []}]},
+      "expect": {"value": {"collections": [{"id": "c1", "name": "B", "items": ["w3", "w2"]}, {"id": "c2", "name": "C", "items": []}]}, "conflicts": []}
+    },
+    {
+      "name": "registro único apagado de um lado sem edição do outro",
+      "operation": "record",
+      "rule": "work",
+      "base": {"rating": 1},
+      "local": {"rating": 1},
+      "remote": null,
+      "expect": {"value": null, "conflicts": []}
+    }
+  ]
+}

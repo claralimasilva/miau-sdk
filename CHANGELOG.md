@@ -1,5 +1,9 @@
 # Changelog
 
+## Não publicado
+
+- Novo pacote `packages/miau_core` (0.1.0), em Dart puro: mesclagem de três vias, regras de cache e casos de teste em JSON para Dart e Kotlin. O `miau_sdk` não muda de API nem de comportamento.
+
 ## 0.2.0
 
 - Conta Miau opcional, ligada aos adaptadores do app para login, cadastro, confirmação e recuperação.
