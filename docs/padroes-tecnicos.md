@@ -40,11 +40,11 @@ versão mais nova. Se o app omite um campo para dizer "vazio", declare-o em
 `absenceFor` e informe no envio quais campos opcionais esta versão conhece.
 
 **Referência:** regras genéricas em
-[`packages/miau_core`](../packages/miau_core/README.md). No Miauboxd, chegam com
-o PR 188, ainda não mesclado em 22/12/2026: `lib/cloud_merge.dart` (regras por
-campo, privacidade e laço), `lib/cloud_sync_store.dart` (banco próprio) e
-`sendCloudBackup`/`migrateCloudBase` em `lib/cloud_backup.dart`. A proteção de
-campo ausente nas preferências já está na `main` (PR 184).
+[`packages/miau_core`](../packages/miau_core/README.md). No Miauboxd:
+`lib/cloud_merge.dart` (regras por campo, privacidade e laço),
+`lib/cloud_sync_store.dart` (banco próprio) e
+`sendCloudBackup`/`migrateCloudBase` em `lib/cloud_backup.dart`. Testado com
+servidor simulado; a validação em aparelhos reais ainda está pendente.
 
 **Kotlin:**
 - Porte as regras e valide com os casos JSON de
@@ -131,20 +131,29 @@ página aberta é a anterior.
 
 **Quando:** algo roda ao abrir, em intervalos ou com o app fechado.
 
-> Em desenvolvimento no Miauboxd em 22/12/2026. Valem as regras; ainda não há
-> código de referência pronto.
-
 - Recalcule resumos e widgets só depois de uma gravação ou de mudar uma
   preferência que os afete. Não recalcule por tempo, por aba ou ao voltar ao app.
 - Quando o sistema trocar o token de push, registre o novo em segundo plano, sem
   esperar a pessoa abrir o app, e **somente** com conta conectada e push ativado.
-- Sem conta ou com push desligado: nenhuma chamada. Ao sair da conta, remova o
-  registro do aparelho.
+- Sem conta ou com push desligado: nenhuma chamada. Ao sair da conta, cancele a
+  tarefa pendente e remova o registro do aparelho.
+- **Não renove a sessão em segundo plano** quando o refresh token for de uso
+  único: se o processo morrer no meio ou o app renovar ao mesmo tempo, a pessoa
+  perde o login. Use só o acesso ainda válido e deixe o resto para a próxima
+  abertura. Isso cobre parte dos casos; cobrir todos exige uma credencial
+  própria do aparelho no servidor.
+- Para saber se algo mudou, compare o estado atual com o anterior em vez de
+  depender de cada tela avisar. Na dúvida, recalcule.
 - **Evita:** gasto sem mudança nenhuma nos dados, e avisos que param de chegar
-  até a próxima abertura porque o servidor ficou com o token antigo.
+  até a próxima abertura porque o servidor ficou com o token antigo. Com 1.000
+  obras, a verificação sem mudança caiu de 173 ms para 4,4 ms em computador.
+- **Referência:** `lib/cloud_digest_cache.dart` e, no Android,
+  `android-res/kotlin/SocialPushTokenJob.kt` e `PushTokenPolicy.kt`. O registro
+  em segundo plano ainda não foi validado em aparelho real.
 - **Kotlin:** observe o Room com `Flow` e `distinctUntilChanged()`. Em
   `onNewToken`, verifique conta e preferência e use `enqueueUniqueWork` com
-  `NetworkType.CONNECTED`; não faça a rede dentro do serviço.
+  `NetworkType.CONNECTED` e recuo exponencial; não faça a rede dentro do
+  serviço. O Miauboxd usa `JobScheduler`, para não acrescentar dependência.
 
 ## 6. CI e publicação
 
