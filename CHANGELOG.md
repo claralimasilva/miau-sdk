@@ -3,6 +3,8 @@
 ## Não publicado
 
 - Novo pacote `packages/miau_core` (0.1.0), em Dart puro: mesclagem de três vias, regras de cache e casos de teste em JSON para Dart e Kotlin. O `miau_sdk` não muda de API nem de comportamento.
+- Novo guia de [padrões técnicos](docs/padroes-tecnicos.md), com os erros que cada regra evita e o equivalente em Kotlin.
+- `miau_core`: documentação de `lastSent` corrigida. É o que o aparelho tinha ao enviar, não o resultado mesclado. O código não mudou.
 
 ## 0.2.0
 
