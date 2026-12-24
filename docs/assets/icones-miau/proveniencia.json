@@ -1,0 +1,146 @@
+{
+  "schema": 1,
+  "sdkBase": "0526e72396a363bfe700a9812f7b69bcc4406812",
+  "references": [
+    {
+      "app": "Miau Remédios",
+      "file": "docs/assets/icones-miau/miau-remedios.png",
+      "repo": "claralimasilva/miau-remedios",
+      "commit": "bbc09a00af751e51ac51005f2cfa9d3bf64ac1ab",
+      "sourcePath": "android-res/mipmap-xxxhdpi/ic_launcher.png",
+      "sourceGitBlob": "510202fdc53eda38a002b9877bfdfd822c40e12c",
+      "sourceDimensions": [
+        192,
+        192
+      ],
+      "previewDimensions": [
+        192,
+        192
+      ],
+      "previewSha256": "d45804173305cc6350bfc70f3b29f5dabe6895a224fa054ea16db30ef07b219f",
+      "previewBytes": 59448,
+      "sourceKind": "Launcher legado (mipmap), também presente no template Android.",
+      "url": "https://github.com/claralimasilva/miau-remedios/blob/bbc09a00af751e51ac51005f2cfa9d3bf64ac1ab/android-res/mipmap-xxxhdpi/ic_launcher.png"
+    },
+    {
+      "app": "Miau Crochê",
+      "file": "docs/assets/icones-miau/miau-croche.webp",
+      "repo": "claralimasilva/miau-croche",
+      "commit": "58e4c9f0430d5d042b82a39a7cf94edd1c51d1ad",
+      "sourcePath": "android/app/src/main/res/drawable-nodpi/miau_croche_launcher.webp",
+      "sourceGitBlob": "ad97379108de8c29cede68f8ee14aae03613675d",
+      "sourceDimensions": [
+        192,
+        192
+      ],
+      "previewDimensions": [
+        192,
+        192
+      ],
+      "previewSha256": "ee575b81e11a556513b504ed6287c41e3318aa9126444a8adae39ececea7f084",
+      "previewBytes": 34926,
+      "sourceKind": "Arte de foreground do launcher adaptativo.",
+      "url": "https://github.com/claralimasilva/miau-croche/blob/58e4c9f0430d5d042b82a39a7cf94edd1c51d1ad/android/app/src/main/res/drawable-nodpi/miau_croche_launcher.webp"
+    },
+    {
+      "app": "Miau Treino",
+      "file": "docs/assets/icones-miau/miau-treino.webp",
+      "repo": "claralimasilva/miau-treino",
+      "commit": "d396cc0e9c3a6e393180a5ebc42aed0c09afd4dd",
+      "sourcePath": "android/app/src/main/res/drawable-nodpi/miau_launcher_art.webp",
+      "sourceGitBlob": "6c471865210b4c610d1be7bd25f131a98d3efa13",
+      "sourceDimensions": [
+        192,
+        192
+      ],
+      "previewDimensions": [
+        192,
+        192
+      ],
+      "previewSha256": "21751e493df33ec94f9c5678bc8bb9d7ff0b1030079dd7f15ec85c5125c2edc1",
+      "previewBytes": 5012,
+      "sourceKind": "Arte de foreground do launcher adaptativo e origem do ícone Web.",
+      "url": "https://github.com/claralimasilva/miau-treino/blob/d396cc0e9c3a6e393180a5ebc42aed0c09afd4dd/android/app/src/main/res/drawable-nodpi/miau_launcher_art.webp"
+    },
+    {
+      "app": "Miauboxd",
+      "file": "docs/assets/icones-miau/miauboxd.png",
+      "repo": "claralimasilva/Miauboxd",
+      "commit": "687f1cb116fbddfd17ab7fb29d48d4901c90b3ad",
+      "sourcePath": "android-res/icon.png",
+      "sourceGitBlob": "58fd5243bb65814625f23fb252df0e6e6c0d0978",
+      "sourceDimensions": [
+        1254,
+        1254
+      ],
+      "previewDimensions": [
+        160,
+        160
+      ],
+      "previewSha256": "006d7bf9a6ff2c41167dd9b9f43ba3c6e43b57e69119427cc32931b53f86b271",
+      "previewBytes": 52736,
+      "sourceKind": "Fonte utilizada pelo script de preparação Android; miniatura documental.",
+      "url": "https://github.com/claralimasilva/Miauboxd/blob/687f1cb116fbddfd17ab7fb29d48d4901c90b3ad/android-res/icon.png"
+    },
+    {
+      "app": "Miaugic",
+      "file": "docs/assets/icones-miau/miaugic.png",
+      "repo": "claralimasilva/miaugic",
+      "commit": "d99a0c07971bfeb98b682431fe0e15acf00d2a9d",
+      "sourcePath": "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "sourceGitBlob": "05aee22d40fdab0ca3e505db1d1c7c11da2f7be3",
+      "sourceDimensions": [
+        192,
+        192
+      ],
+      "previewDimensions": [
+        192,
+        192
+      ],
+      "previewSha256": "d83eac5263daa73889b0b54d3f64f404092460c408323597072b7ca5908a91c0",
+      "previewBytes": 67989,
+      "sourceKind": "Launcher legado (mipmap); o adaptativo usa camadas próprias.",
+      "url": "https://github.com/claralimasilva/miaugic/blob/d99a0c07971bfeb98b682431fe0e15acf00d2a9d/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png"
+    },
+    {
+      "app": "Miau Paciência",
+      "file": "docs/assets/icones-miau/miau-paciencia.png",
+      "repo": "claralimasilva/miau-paciencia",
+      "commit": "a8ad4b645ddefed6ab85d2794033aca7c3d6c511",
+      "sourcePath": "src/res/drawable-nodpi/app_icon.png",
+      "sourceGitBlob": "1d9d5ba1d6d68a0586588b36bbe2bc7c1db98a69",
+      "sourceDimensions": [
+        192,
+        192
+      ],
+      "previewDimensions": [
+        192,
+        192
+      ],
+      "previewSha256": "06c5aca221ed5e80e2a0f7fb8edd256eb735f2cf2ca2345d9eae2e43a52d25d7",
+      "previewBytes": 41669,
+      "sourceKind": "Arte de foreground do launcher adaptativo.",
+      "url": "https://github.com/claralimasilva/miau-paciencia/blob/a8ad4b645ddefed6ab85d2794033aca7c3d6c511/src/res/drawable-nodpi/app_icon.png"
+    },
+    {
+      "app": "Miauyomi",
+      "file": "docs/assets/icones-miau/miauyomi.png",
+      "repo": "claralimasilva/miauyomi",
+      "commit": "530f74374f58b2e30fb14b2dd4a6efb7c66ec06c",
+      "sourcePath": "app/src/main/res/drawable-nodpi/miauyomi_launcher_art.png",
+      "sourceGitBlob": "c821d02fc7969a9a2b3d362ed9bce44d0b7dfa3f",
+      "sourceDimensions": [
+        1254,
+        1254
+      ],
+      "previewDimensions": [
+        160,
+        160
+      ],
+      "previewSha256": "60ae3fd6b03ff415f7a818a94e00829619be31fb8a4597c4720712abe6896477",
+      "previewBytes": 60515,
+      "sourceKind": "Arte de foreground do launcher adaptativo; miniatura documental.",
+      "url": "https://github.com/claralimasilva/miauyomi/blob/530f74374f58b2e30fb14b2dd4a6efb7c66ec06c/app/src/main/res/drawable-nodpi/miauyomi_launcher_art.png"
+    }
+  ]
+}

@@ -52,6 +52,8 @@ MaterialApp(
 
 ## Guias dos módulos
 
+- [Referências de ícones Miau](docs/icones-miau.md): sete launchers oficiais para orientar novas identidades, sem copiar os ícones existentes.
+
 - [Conta Miau](docs/conta-miau.md): ligar o SDK ao cliente de sessão que o app já usa.
 - [Termos de Uso e Aviso de Privacidade](docs/miau-privacy.md): registrar versões, separar ciência de privacidade de consentimentos opcionais e preservar o modo visitante.
 - [Atualizações Android](docs/miau-update.md): escolher um canal, validar as versões e oferecer um download explícito.

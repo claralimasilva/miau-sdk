@@ -26,6 +26,8 @@ stacks seguem o mesmo contrato comportamental, sem importar Flutter.
 - [ ] Os apps com versão Android e Web devem publicar ambos a partir da mesma
   revisão de código quando houver alteração funcional compartilhada.
 - [ ] Aplicar identidade visual Miau e crédito “Desenvolvido por: Clara Cavalcante”.
+  Consulte a [galeria de referências](icones-miau.md): preserve a identidade
+  própria de cada app, confira silhueta, máscaras e espaço livre.
 
 ## 1. Notificações
 

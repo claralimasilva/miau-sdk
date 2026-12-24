@@ -9,6 +9,7 @@ e os guias dos módulos que serão usados.
 | Sincronização, cache, PWA, imagens, bateria, CI ou layout | [Padrões técnicos](docs/padroes-tecnicos.md), só a seção do assunto |
 | Mesclagem e cache prontos em Dart, ou casos de teste para Kotlin | [miau_core](packages/miau_core/README.md) |
 | Login, termos ou atualização do APK | [Conta](docs/conta-miau.md), [privacidade](docs/miau-privacy.md), [atualização](docs/miau-update.md) |
+| Identidade visual, símbolos e ícones | [Galeria de ícones Miau](docs/icones-miau.md) |
 | Workflow, assinatura ou release | [Kit de CI e release](docs/ci-release-kit.md) |
 
 Erros que já custaram dados ou tempo:
