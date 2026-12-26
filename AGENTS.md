@@ -10,7 +10,10 @@ e os guias dos módulos que serão usados.
 | Mesclagem e cache prontos em Dart, ou casos de teste para Kotlin | [miau_core](packages/miau_core/README.md) |
 | Login, termos ou atualização do APK | [Conta](docs/conta-miau.md), [privacidade](docs/miau-privacy.md), [atualização](docs/miau-update.md) |
 | Identidade visual, símbolos e ícones | [Galeria de ícones Miau](docs/icones-miau.md) |
+| Preparar ambiente de trabalho, build, emulador ou browser | [Preflight dos workers](docs/worker-environment.md) |
 | Workflow, assinatura ou release | [Kit de CI e release](docs/ci-release-kit.md) |
+
+Antes de executar ferramentas de build/teste, rode o preflight correspondente ao checkout. Se algum pré-requisito estiver ausente ou houver erro inesperado, pare, informe Clara/Nana e aguarde decisão. Não instale, altere drivers, inicie emulador ou repita automaticamente.
 
 Erros que já custaram dados ou tempo:
 
