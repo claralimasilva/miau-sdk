@@ -84,6 +84,10 @@ Desenvolvido por: Clara Cavalcante
 
 Uma atualização do SDK não chega sozinha aos usuários: atualize o pin de cada app e publique uma versão nova desse app depois de testar.
 
+### Ambientes dos workers
+
+Antes de implementar ou testar, confira o [preflight de ambiente](docs/worker-environment.md): versões por repositório, ferramentas instaladas, emulador e navegador somente quando necessários. O preflight é leitura apenas e não instala componentes.
+
 ### Kit de CI e release
 
 Veja [o piloto de qualidade Flutter e a lista de verificações de release](docs/ci-release-kit.md).
