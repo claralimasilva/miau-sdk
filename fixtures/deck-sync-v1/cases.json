@@ -1,0 +1,1574 @@
+{
+  "schema": 1,
+  "fixture": "synthetic",
+  "initial": {
+    "owner": "synthetic-A",
+    "client": "miaugic",
+    "consent": true,
+    "generation": "00000000-0000-4000-8000-000000000099",
+    "revision": "9007199254740993",
+    "cursor": "9007199254740994",
+    "deck": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "name": "Deck de teste",
+      "rows": [
+        {
+          "id": "00000000-0000-4000-8000-000000000011",
+          "name": "Carta Fictícia A",
+          "board": "Commander",
+          "count": 1,
+          "owned": 1,
+          "note": "anotação\nprivada",
+          "functions": [
+            "draw"
+          ],
+          "oracleId": "00000000-0000-4000-8000-000000000021",
+          "printingId": "00000000-0000-4000-8000-000000000022",
+          "artPrintingId": "00000000-0000-4000-8000-000000000023",
+          "printingRef": null
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000012",
+          "name": "Terreno Fictício",
+          "board": "Main",
+          "count": 3,
+          "owned": 2,
+          "note": "",
+          "functions": null,
+          "oracleId": null,
+          "printingId": null,
+          "artPrintingId": null,
+          "printingRef": null
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000013",
+          "name": "Terreno Fictício",
+          "board": "Sideboard",
+          "count": 1,
+          "owned": 0,
+          "note": "",
+          "functions": [],
+          "oracleId": null,
+          "printingId": null,
+          "artPrintingId": null,
+          "printingRef": null
+        }
+      ]
+    },
+    "consentEpoch": "7"
+  },
+  "portableValid": {
+    "format": "miau.decks.portable",
+    "schema": 1,
+    "decks": [
+      {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "name": "Deck de teste",
+        "rows": [
+          {
+            "id": "00000000-0000-4000-8000-000000000011",
+            "name": "Carta Fictícia A",
+            "board": "Commander",
+            "count": 1,
+            "owned": 1,
+            "note": "anotação\nprivada",
+            "functions": [
+              "draw"
+            ],
+            "oracleId": "00000000-0000-4000-8000-000000000021",
+            "printingId": "00000000-0000-4000-8000-000000000022",
+            "artPrintingId": "00000000-0000-4000-8000-000000000023",
+            "printingRef": null
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000012",
+            "name": "Terreno Fictício",
+            "board": "Main",
+            "count": 3,
+            "owned": 2,
+            "note": "",
+            "functions": null,
+            "oracleId": null,
+            "printingId": null,
+            "artPrintingId": null,
+            "printingRef": null
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000013",
+            "name": "Terreno Fictício",
+            "board": "Sideboard",
+            "count": 1,
+            "owned": 0,
+            "note": "",
+            "functions": [],
+            "oracleId": null,
+            "printingId": null,
+            "artPrintingId": null,
+            "printingRef": null
+          }
+        ]
+      }
+    ]
+  },
+  "portableInvalid": [
+    {
+      "case": "unknown secret",
+      "value": {
+        "format": "miau.decks.portable",
+        "schema": 1,
+        "decks": [
+          {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "name": "Deck de teste",
+            "rows": [
+              {
+                "id": "00000000-0000-4000-8000-000000000011",
+                "name": "Carta Fictícia A",
+                "board": "Commander",
+                "count": 1,
+                "owned": 1,
+                "note": "anotação\nprivada",
+                "functions": [
+                  "draw"
+                ],
+                "oracleId": "00000000-0000-4000-8000-000000000021",
+                "printingId": "00000000-0000-4000-8000-000000000022",
+                "artPrintingId": "00000000-0000-4000-8000-000000000023",
+                "printingRef": null
+              },
+              {
+                "id": "00000000-0000-4000-8000-000000000012",
+                "name": "Terreno Fictício",
+                "board": "Main",
+                "count": 3,
+                "owned": 2,
+                "note": "",
+                "functions": null,
+                "oracleId": null,
+                "printingId": null,
+                "artPrintingId": null,
+                "printingRef": null
+              },
+              {
+                "id": "00000000-0000-4000-8000-000000000013",
+                "name": "Terreno Fictício",
+                "board": "Sideboard",
+                "count": 1,
+                "owned": 0,
+                "note": "",
+                "functions": [],
+                "oracleId": null,
+                "printingId": null,
+                "artPrintingId": null,
+                "printingRef": null
+              }
+            ],
+            "settings": {
+              "reefSecret": "synthetic-key"
+            }
+          }
+        ]
+      },
+      "expected": "reject_atomic"
+    },
+    {
+      "case": "future schema",
+      "value": {
+        "format": "miau.decks.portable",
+        "schema": 2,
+        "decks": [
+          {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "name": "Deck de teste",
+            "rows": [
+              {
+                "id": "00000000-0000-4000-8000-000000000011",
+                "name": "Carta Fictícia A",
+                "board": "Commander",
+                "count": 1,
+                "owned": 1,
+                "note": "anotação\nprivada",
+                "functions": [
+                  "draw"
+                ],
+                "oracleId": "00000000-0000-4000-8000-000000000021",
+                "printingId": "00000000-0000-4000-8000-000000000022",
+                "artPrintingId": "00000000-0000-4000-8000-000000000023",
+                "printingRef": null
+              },
+              {
+                "id": "00000000-0000-4000-8000-000000000012",
+                "name": "Terreno Fictício",
+                "board": "Main",
+                "count": 3,
+                "owned": 2,
+                "note": "",
+                "functions": null,
+                "oracleId": null,
+                "printingId": null,
+                "artPrintingId": null,
+                "printingRef": null
+              },
+              {
+                "id": "00000000-0000-4000-8000-000000000013",
+                "name": "Terreno Fictício",
+                "board": "Sideboard",
+                "count": 1,
+                "owned": 0,
+                "note": "",
+                "functions": [],
+                "oracleId": null,
+                "printingId": null,
+                "artPrintingId": null,
+                "printingRef": null
+              }
+            ]
+          }
+        ]
+      },
+      "expected": "reject_atomic"
+    },
+    {
+      "case": "owned above count",
+      "value": {
+        "format": "miau.decks.portable",
+        "schema": 1,
+        "decks": [
+          {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "name": "Deck de teste",
+            "rows": [
+              {
+                "id": "00000000-0000-4000-8000-000000000012",
+                "name": "Terreno Fictício",
+                "board": "Main",
+                "count": 3,
+                "owned": 4,
+                "note": "",
+                "functions": null,
+                "oracleId": null,
+                "printingId": null,
+                "artPrintingId": null,
+                "printingRef": null
+              }
+            ]
+          }
+        ]
+      },
+      "expected": "reject_atomic"
+    },
+    {
+      "case": "duplicate row id",
+      "value": {
+        "format": "miau.decks.portable",
+        "schema": 1,
+        "decks": [
+          {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "name": "Deck de teste",
+            "rows": [
+              {
+                "id": "00000000-0000-4000-8000-000000000011",
+                "name": "Carta Fictícia A",
+                "board": "Commander",
+                "count": 1,
+                "owned": 1,
+                "note": "anotação\nprivada",
+                "functions": [
+                  "draw"
+                ],
+                "oracleId": "00000000-0000-4000-8000-000000000021",
+                "printingId": "00000000-0000-4000-8000-000000000022",
+                "artPrintingId": "00000000-0000-4000-8000-000000000023",
+                "printingRef": null
+              },
+              {
+                "id": "00000000-0000-4000-8000-000000000011",
+                "name": "Carta Fictícia A",
+                "board": "Main",
+                "count": 1,
+                "owned": 1,
+                "note": "anotação\nprivada",
+                "functions": [
+                  "draw"
+                ],
+                "oracleId": "00000000-0000-4000-8000-000000000021",
+                "printingId": "00000000-0000-4000-8000-000000000022",
+                "artPrintingId": "00000000-0000-4000-8000-000000000023",
+                "printingRef": null
+              }
+            ]
+          }
+        ]
+      },
+      "expected": "reject_atomic"
+    },
+    {
+      "case": "invalid board",
+      "value": {
+        "format": "miau.decks.portable",
+        "schema": 1,
+        "decks": [
+          {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "name": "Deck de teste",
+            "rows": [
+              {
+                "id": "00000000-0000-4000-8000-000000000011",
+                "name": "Carta Fictícia A",
+                "board": "Other",
+                "count": 1,
+                "owned": 1,
+                "note": "anotação\nprivada",
+                "functions": [
+                  "draw"
+                ],
+                "oracleId": "00000000-0000-4000-8000-000000000021",
+                "printingId": "00000000-0000-4000-8000-000000000022",
+                "artPrintingId": "00000000-0000-4000-8000-000000000023",
+                "printingRef": null
+              }
+            ]
+          }
+        ]
+      },
+      "expected": "reject_atomic"
+    },
+    {
+      "case": "invalid UUID",
+      "value": {
+        "format": "miau.decks.portable",
+        "schema": 1,
+        "decks": [
+          {
+            "id": "legacy-id",
+            "name": "Deck de teste",
+            "rows": [
+              {
+                "id": "00000000-0000-4000-8000-000000000011",
+                "name": "Carta Fictícia A",
+                "board": "Commander",
+                "count": 1,
+                "owned": 1,
+                "note": "anotação\nprivada",
+                "functions": [
+                  "draw"
+                ],
+                "oracleId": "00000000-0000-4000-8000-000000000021",
+                "printingId": "00000000-0000-4000-8000-000000000022",
+                "artPrintingId": "00000000-0000-4000-8000-000000000023",
+                "printingRef": null
+              },
+              {
+                "id": "00000000-0000-4000-8000-000000000012",
+                "name": "Terreno Fictício",
+                "board": "Main",
+                "count": 3,
+                "owned": 2,
+                "note": "",
+                "functions": null,
+                "oracleId": null,
+                "printingId": null,
+                "artPrintingId": null,
+                "printingRef": null
+              },
+              {
+                "id": "00000000-0000-4000-8000-000000000013",
+                "name": "Terreno Fictício",
+                "board": "Sideboard",
+                "count": 1,
+                "owned": 0,
+                "note": "",
+                "functions": [],
+                "oracleId": null,
+                "printingId": null,
+                "artPrintingId": null,
+                "printingRef": null
+              }
+            ]
+          }
+        ]
+      },
+      "expected": "reject_atomic"
+    }
+  ],
+  "scenarios": [
+    {
+      "case": "round trip preserve identity, rows, null functions, manual []",
+      "steps": [
+        {
+          "action": "encode_decode_twice",
+          "input": "portableValid"
+        }
+      ],
+      "expected": {
+        "deck": {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "name": "Deck de teste",
+          "rows": [
+            {
+              "id": "00000000-0000-4000-8000-000000000011",
+              "name": "Carta Fictícia A",
+              "board": "Commander",
+              "count": 1,
+              "owned": 1,
+              "note": "anotação\nprivada",
+              "functions": [
+                "draw"
+              ],
+              "oracleId": "00000000-0000-4000-8000-000000000021",
+              "printingId": "00000000-0000-4000-8000-000000000022",
+              "artPrintingId": "00000000-0000-4000-8000-000000000023",
+              "printingRef": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000012",
+              "name": "Terreno Fictício",
+              "board": "Main",
+              "count": 3,
+              "owned": 2,
+              "note": "",
+              "functions": null,
+              "oracleId": null,
+              "printingId": null,
+              "artPrintingId": null,
+              "printingRef": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000013",
+              "name": "Terreno Fictício",
+              "board": "Sideboard",
+              "count": 1,
+              "owned": 0,
+              "note": "",
+              "functions": [],
+              "oracleId": null,
+              "printingId": null,
+              "artPrintingId": null,
+              "printingRef": null
+            }
+          ]
+        },
+        "duplicatedRows": 0
+      }
+    },
+    {
+      "case": "legacy upgrade stable ids",
+      "legacy": {
+        "id": "170000001-xabc",
+        "name": "Legacy",
+        "cards": [
+          {
+            "name": "F. A",
+            "board": "Main",
+            "count": 2,
+            "owned": 1,
+            "note": "keep",
+            "functions": []
+          }
+        ]
+      },
+      "steps": [
+        "migrate",
+        "persist",
+        "reload",
+        "migrate"
+      ],
+      "expected": {
+        "sameDeckId": true,
+        "sameRowId": true,
+        "note": "keep",
+        "owned": 1,
+        "functions": [],
+        "rows": 1
+      }
+    },
+    {
+      "case": "exact decimal CAS",
+      "steps": [
+        {
+          "action": "commit",
+          "request": {
+            "schema": 1,
+            "generation": "00000000-0000-4000-8000-000000000099",
+            "opId": "00000000-0000-4000-8000-000000000101",
+            "deckId": "00000000-0000-4000-8000-000000000001",
+            "expectedRevision": "9007199254740993",
+            "changes": [
+              {
+                "type": "rename",
+                "name": "Nome novo"
+              }
+            ],
+            "consentEpoch": "7"
+          }
+        }
+      ],
+      "expected": {
+        "status": 200,
+        "revision": "9007199254740994",
+        "cursor": "9007199254740995",
+        "name": "Nome novo"
+      }
+    },
+    {
+      "case": "retry same op",
+      "steps": [
+        {
+          "action": "commit",
+          "request": {
+            "schema": 1,
+            "generation": "00000000-0000-4000-8000-000000000099",
+            "opId": "00000000-0000-4000-8000-000000000101",
+            "deckId": "00000000-0000-4000-8000-000000000001",
+            "expectedRevision": "9007199254740993",
+            "changes": [
+              {
+                "type": "rename",
+                "name": "Nome novo"
+              }
+            ],
+            "consentEpoch": "7"
+          }
+        },
+        {
+          "action": "commit",
+          "request": {
+            "schema": 1,
+            "generation": "00000000-0000-4000-8000-000000000099",
+            "opId": "00000000-0000-4000-8000-000000000101",
+            "deckId": "00000000-0000-4000-8000-000000000001",
+            "expectedRevision": "9007199254740993",
+            "changes": [
+              {
+                "type": "rename",
+                "name": "Nome novo"
+              }
+            ],
+            "consentEpoch": "7"
+          }
+        }
+      ],
+      "expected": {
+        "statuses": [
+          200,
+          200
+        ],
+        "identicalReceipts": true,
+        "revision": "9007199254740994",
+        "cursor": "9007199254740995"
+      }
+    },
+    {
+      "case": "op replay different payload",
+      "steps": [
+        {
+          "action": "commit",
+          "request": {
+            "schema": 1,
+            "generation": "00000000-0000-4000-8000-000000000099",
+            "opId": "00000000-0000-4000-8000-000000000101",
+            "deckId": "00000000-0000-4000-8000-000000000001",
+            "expectedRevision": "9007199254740993",
+            "changes": [
+              {
+                "type": "rename",
+                "name": "Nome novo"
+              }
+            ],
+            "consentEpoch": "7"
+          }
+        },
+        {
+          "action": "commit",
+          "request": {
+            "schema": 1,
+            "generation": "00000000-0000-4000-8000-000000000099",
+            "opId": "00000000-0000-4000-8000-000000000101",
+            "deckId": "00000000-0000-4000-8000-000000000001",
+            "expectedRevision": "9007199254740993",
+            "changes": [
+              {
+                "type": "rename",
+                "name": "Diferente"
+              }
+            ],
+            "consentEpoch": "7"
+          }
+        }
+      ],
+      "expected": {
+        "statuses": [
+          200,
+          409
+        ],
+        "revision": "9007199254740994",
+        "name": "Nome novo"
+      }
+    },
+    {
+      "case": "atomic structural swap",
+      "steps": [
+        {
+          "action": "commit",
+          "request": {
+            "schema": 1,
+            "generation": "00000000-0000-4000-8000-000000000099",
+            "opId": "00000000-0000-4000-8000-000000000102",
+            "deckId": "00000000-0000-4000-8000-000000000001",
+            "expectedRevision": "9007199254740993",
+            "changes": [
+              {
+                "type": "putRow",
+                "row": {
+                  "id": "00000000-0000-4000-8000-000000000011",
+                  "name": "Carta Fictícia A",
+                  "board": "Main",
+                  "count": 1,
+                  "owned": 1,
+                  "note": "anotação\nprivada",
+                  "functions": [
+                    "draw"
+                  ],
+                  "oracleId": "00000000-0000-4000-8000-000000000021",
+                  "printingId": "00000000-0000-4000-8000-000000000022",
+                  "artPrintingId": "00000000-0000-4000-8000-000000000023",
+                  "printingRef": null
+                }
+              },
+              {
+                "type": "putRow",
+                "row": {
+                  "id": "00000000-0000-4000-8000-000000000012",
+                  "name": "Terreno Fictício",
+                  "board": "Commander",
+                  "count": 1,
+                  "owned": 1,
+                  "note": "",
+                  "functions": null,
+                  "oracleId": null,
+                  "printingId": null,
+                  "artPrintingId": null,
+                  "printingRef": null
+                }
+              },
+              {
+                "type": "putRow",
+                "row": {
+                  "id": "00000000-0000-4000-8000-000000000014",
+                  "name": "Terreno Fictício",
+                  "board": "Main",
+                  "count": 2,
+                  "owned": 1,
+                  "note": "",
+                  "functions": null,
+                  "oracleId": null,
+                  "printingId": null,
+                  "artPrintingId": null,
+                  "printingRef": null
+                }
+              }
+            ],
+            "consentEpoch": "7"
+          }
+        }
+      ],
+      "expected": {
+        "status": 200,
+        "revision": "9007199254740994",
+        "rows": [
+          {
+            "id": "00000000-0000-4000-8000-000000000011",
+            "name": "Carta Fictícia A",
+            "board": "Main",
+            "count": 1,
+            "owned": 1,
+            "note": "anotação\nprivada",
+            "functions": [
+              "draw"
+            ],
+            "oracleId": "00000000-0000-4000-8000-000000000021",
+            "printingId": "00000000-0000-4000-8000-000000000022",
+            "artPrintingId": "00000000-0000-4000-8000-000000000023",
+            "printingRef": null
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000012",
+            "name": "Terreno Fictício",
+            "board": "Commander",
+            "count": 1,
+            "owned": 1,
+            "note": "",
+            "functions": null,
+            "oracleId": null,
+            "printingId": null,
+            "artPrintingId": null,
+            "printingRef": null
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000013",
+            "name": "Terreno Fictício",
+            "board": "Sideboard",
+            "count": 1,
+            "owned": 0,
+            "note": "",
+            "functions": [],
+            "oracleId": null,
+            "printingId": null,
+            "artPrintingId": null,
+            "printingRef": null
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000014",
+            "name": "Terreno Fictício",
+            "board": "Main",
+            "count": 2,
+            "owned": 1,
+            "note": "",
+            "functions": null,
+            "oracleId": null,
+            "printingId": null,
+            "artPrintingId": null,
+            "printingRef": null
+          }
+        ]
+      }
+    },
+    {
+      "case": "same-note conflict",
+      "steps": [
+        {
+          "action": "commit",
+          "request": {
+            "schema": 1,
+            "generation": "00000000-0000-4000-8000-000000000099",
+            "opId": "00000000-0000-4000-8000-000000000103",
+            "deckId": "00000000-0000-4000-8000-000000000001",
+            "expectedRevision": "9007199254740993",
+            "changes": [
+              {
+                "type": "putRow",
+                "row": {
+                  "id": "00000000-0000-4000-8000-000000000011",
+                  "name": "Carta Fictícia A",
+                  "board": "Commander",
+                  "count": 1,
+                  "owned": 1,
+                  "note": "edição A",
+                  "functions": [
+                    "draw"
+                  ],
+                  "oracleId": "00000000-0000-4000-8000-000000000021",
+                  "printingId": "00000000-0000-4000-8000-000000000022",
+                  "artPrintingId": "00000000-0000-4000-8000-000000000023",
+                  "printingRef": null
+                }
+              }
+            ],
+            "consentEpoch": "7"
+          }
+        },
+        {
+          "action": "commit",
+          "request": {
+            "schema": 1,
+            "generation": "00000000-0000-4000-8000-000000000099",
+            "opId": "00000000-0000-4000-8000-000000000104",
+            "deckId": "00000000-0000-4000-8000-000000000001",
+            "expectedRevision": "9007199254740993",
+            "changes": [
+              {
+                "type": "putRow",
+                "row": {
+                  "id": "00000000-0000-4000-8000-000000000011",
+                  "name": "Carta Fictícia A",
+                  "board": "Commander",
+                  "count": 1,
+                  "owned": 1,
+                  "note": "edição B",
+                  "functions": [
+                    "draw"
+                  ],
+                  "oracleId": "00000000-0000-4000-8000-000000000021",
+                  "printingId": "00000000-0000-4000-8000-000000000022",
+                  "artPrintingId": "00000000-0000-4000-8000-000000000023",
+                  "printingRef": null
+                }
+              }
+            ],
+            "consentEpoch": "7"
+          }
+        },
+        {
+          "action": "three_way_merge",
+          "base": {
+            "id": "00000000-0000-4000-8000-000000000011",
+            "name": "Carta Fictícia A",
+            "board": "Commander",
+            "count": 1,
+            "owned": 1,
+            "note": "anotação\nprivada",
+            "functions": [
+              "draw"
+            ],
+            "oracleId": "00000000-0000-4000-8000-000000000021",
+            "printingId": "00000000-0000-4000-8000-000000000022",
+            "artPrintingId": "00000000-0000-4000-8000-000000000023",
+            "printingRef": null
+          },
+          "local": {
+            "id": "00000000-0000-4000-8000-000000000011",
+            "name": "Carta Fictícia A",
+            "board": "Commander",
+            "count": 1,
+            "owned": 1,
+            "note": "edição B",
+            "functions": [
+              "draw"
+            ],
+            "oracleId": "00000000-0000-4000-8000-000000000021",
+            "printingId": "00000000-0000-4000-8000-000000000022",
+            "artPrintingId": "00000000-0000-4000-8000-000000000023",
+            "printingRef": null
+          },
+          "remote": {
+            "id": "00000000-0000-4000-8000-000000000011",
+            "name": "Carta Fictícia A",
+            "board": "Commander",
+            "count": 1,
+            "owned": 1,
+            "note": "edição A",
+            "functions": [
+              "draw"
+            ],
+            "oracleId": "00000000-0000-4000-8000-000000000021",
+            "printingId": "00000000-0000-4000-8000-000000000022",
+            "artPrintingId": "00000000-0000-4000-8000-000000000023",
+            "printingRef": null
+          }
+        }
+      ],
+      "expected": {
+        "statuses": [
+          200,
+          409
+        ],
+        "merge": "manual_conflict",
+        "remoteNote": "edição A",
+        "localNote": "edição B"
+      }
+    },
+    {
+      "case": "disjoint rename and note",
+      "steps": [
+        {
+          "action": "commit",
+          "request": {
+            "schema": 1,
+            "generation": "00000000-0000-4000-8000-000000000099",
+            "opId": "00000000-0000-4000-8000-000000000101",
+            "deckId": "00000000-0000-4000-8000-000000000001",
+            "expectedRevision": "9007199254740993",
+            "changes": [
+              {
+                "type": "rename",
+                "name": "Nome novo"
+              }
+            ],
+            "consentEpoch": "7"
+          }
+        },
+        {
+          "action": "commit",
+          "request": {
+            "schema": 1,
+            "generation": "00000000-0000-4000-8000-000000000099",
+            "opId": "00000000-0000-4000-8000-000000000103",
+            "deckId": "00000000-0000-4000-8000-000000000001",
+            "expectedRevision": "9007199254740993",
+            "changes": [
+              {
+                "type": "putRow",
+                "row": {
+                  "id": "00000000-0000-4000-8000-000000000011",
+                  "name": "Carta Fictícia A",
+                  "board": "Commander",
+                  "count": 1,
+                  "owned": 1,
+                  "note": "edição A",
+                  "functions": [
+                    "draw"
+                  ],
+                  "oracleId": "00000000-0000-4000-8000-000000000021",
+                  "printingId": "00000000-0000-4000-8000-000000000022",
+                  "artPrintingId": "00000000-0000-4000-8000-000000000023",
+                  "printingRef": null
+                }
+              }
+            ],
+            "consentEpoch": "7"
+          }
+        },
+        {
+          "action": "reconcile",
+          "newOpId": "00000000-0000-4000-8000-000000000107",
+          "newExpectedRevision": "9007199254740994"
+        }
+      ],
+      "expected": {
+        "statuses": [
+          200,
+          409,
+          200
+        ],
+        "revision": "9007199254740995",
+        "remoteName": "Nome novo",
+        "remoteNote": "edição A"
+      }
+    },
+    {
+      "case": "edit deleted row",
+      "steps": [
+        {
+          "action": "commit",
+          "request": {
+            "schema": 1,
+            "generation": "00000000-0000-4000-8000-000000000099",
+            "opId": "00000000-0000-4000-8000-000000000105",
+            "deckId": "00000000-0000-4000-8000-000000000001",
+            "expectedRevision": "9007199254740993",
+            "changes": [
+              {
+                "type": "removeRow",
+                "rowId": "00000000-0000-4000-8000-000000000011"
+              }
+            ],
+            "consentEpoch": "7"
+          }
+        },
+        {
+          "action": "commit",
+          "request": {
+            "schema": 1,
+            "generation": "00000000-0000-4000-8000-000000000099",
+            "opId": "00000000-0000-4000-8000-000000000103",
+            "deckId": "00000000-0000-4000-8000-000000000001",
+            "expectedRevision": "9007199254740993",
+            "changes": [
+              {
+                "type": "putRow",
+                "row": {
+                  "id": "00000000-0000-4000-8000-000000000011",
+                  "name": "Carta Fictícia A",
+                  "board": "Commander",
+                  "count": 1,
+                  "owned": 1,
+                  "note": "edição A",
+                  "functions": [
+                    "draw"
+                  ],
+                  "oracleId": "00000000-0000-4000-8000-000000000021",
+                  "printingId": "00000000-0000-4000-8000-000000000022",
+                  "artPrintingId": "00000000-0000-4000-8000-000000000023",
+                  "printingRef": null
+                }
+              }
+            ],
+            "consentEpoch": "7"
+          }
+        },
+        {
+          "action": "reconcile"
+        }
+      ],
+      "expected": {
+        "statuses": [
+          200,
+          409
+        ],
+        "merge": "manual_conflict",
+        "rowTombstone": "00000000-0000-4000-8000-000000000011",
+        "pendingPreserved": true
+      }
+    },
+    {
+      "case": "deleted deck cannot resurrect",
+      "steps": [
+        {
+          "action": "commit",
+          "request": {
+            "schema": 1,
+            "generation": "00000000-0000-4000-8000-000000000099",
+            "opId": "00000000-0000-4000-8000-000000000106",
+            "deckId": "00000000-0000-4000-8000-000000000001",
+            "expectedRevision": "9007199254740993",
+            "changes": [
+              {
+                "type": "delete"
+              }
+            ],
+            "consentEpoch": "7"
+          }
+        },
+        {
+          "action": "commit",
+          "request": {
+            "schema": 1,
+            "generation": "00000000-0000-4000-8000-000000000099",
+            "opId": "00000000-0000-4000-8000-000000000108",
+            "deckId": "00000000-0000-4000-8000-000000000001",
+            "expectedRevision": "0",
+            "changes": [
+              {
+                "type": "create",
+                "name": "Deck de teste",
+                "rows": [
+                  {
+                    "id": "00000000-0000-4000-8000-000000000011",
+                    "name": "Carta Fictícia A",
+                    "board": "Commander",
+                    "count": 1,
+                    "owned": 1,
+                    "note": "anotação\nprivada",
+                    "functions": [
+                      "draw"
+                    ],
+                    "oracleId": "00000000-0000-4000-8000-000000000021",
+                    "printingId": "00000000-0000-4000-8000-000000000022",
+                    "artPrintingId": "00000000-0000-4000-8000-000000000023",
+                    "printingRef": null
+                  },
+                  {
+                    "id": "00000000-0000-4000-8000-000000000012",
+                    "name": "Terreno Fictício",
+                    "board": "Main",
+                    "count": 3,
+                    "owned": 2,
+                    "note": "",
+                    "functions": null,
+                    "oracleId": null,
+                    "printingId": null,
+                    "artPrintingId": null,
+                    "printingRef": null
+                  },
+                  {
+                    "id": "00000000-0000-4000-8000-000000000013",
+                    "name": "Terreno Fictício",
+                    "board": "Sideboard",
+                    "count": 1,
+                    "owned": 0,
+                    "note": "",
+                    "functions": [],
+                    "oracleId": null,
+                    "printingId": null,
+                    "artPrintingId": null,
+                    "printingRef": null
+                  }
+                ]
+              }
+            ],
+            "consentEpoch": "7"
+          }
+        }
+      ],
+      "expected": {
+        "statuses": [
+          200,
+          409
+        ],
+        "deckTombstone": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "case": "restart offline then retry",
+      "steps": [
+        {
+          "action": "queue",
+          "request": {
+            "schema": 1,
+            "generation": "00000000-0000-4000-8000-000000000099",
+            "opId": "00000000-0000-4000-8000-000000000103",
+            "deckId": "00000000-0000-4000-8000-000000000001",
+            "expectedRevision": "9007199254740993",
+            "changes": [
+              {
+                "type": "putRow",
+                "row": {
+                  "id": "00000000-0000-4000-8000-000000000011",
+                  "name": "Carta Fictícia A",
+                  "board": "Commander",
+                  "count": 1,
+                  "owned": 1,
+                  "note": "edição A",
+                  "functions": [
+                    "draw"
+                  ],
+                  "oracleId": "00000000-0000-4000-8000-000000000021",
+                  "printingId": "00000000-0000-4000-8000-000000000022",
+                  "artPrintingId": "00000000-0000-4000-8000-000000000023",
+                  "printingRef": null
+                }
+              }
+            ],
+            "consentEpoch": "7"
+          }
+        },
+        "restart",
+        "unavailable",
+        "reconnect",
+        {
+          "action": "commit",
+          "request": {
+            "schema": 1,
+            "generation": "00000000-0000-4000-8000-000000000099",
+            "opId": "00000000-0000-4000-8000-000000000103",
+            "deckId": "00000000-0000-4000-8000-000000000001",
+            "expectedRevision": "9007199254740993",
+            "changes": [
+              {
+                "type": "putRow",
+                "row": {
+                  "id": "00000000-0000-4000-8000-000000000011",
+                  "name": "Carta Fictícia A",
+                  "board": "Commander",
+                  "count": 1,
+                  "owned": 1,
+                  "note": "edição A",
+                  "functions": [
+                    "draw"
+                  ],
+                  "oracleId": "00000000-0000-4000-8000-000000000021",
+                  "printingId": "00000000-0000-4000-8000-000000000022",
+                  "artPrintingId": "00000000-0000-4000-8000-000000000023",
+                  "printingRef": null
+                }
+              }
+            ],
+            "consentEpoch": "7"
+          }
+        },
+        {
+          "action": "commit",
+          "request": {
+            "schema": 1,
+            "generation": "00000000-0000-4000-8000-000000000099",
+            "opId": "00000000-0000-4000-8000-000000000103",
+            "deckId": "00000000-0000-4000-8000-000000000001",
+            "expectedRevision": "9007199254740993",
+            "changes": [
+              {
+                "type": "putRow",
+                "row": {
+                  "id": "00000000-0000-4000-8000-000000000011",
+                  "name": "Carta Fictícia A",
+                  "board": "Commander",
+                  "count": 1,
+                  "owned": 1,
+                  "note": "edição A",
+                  "functions": [
+                    "draw"
+                  ],
+                  "oracleId": "00000000-0000-4000-8000-000000000021",
+                  "printingId": "00000000-0000-4000-8000-000000000022",
+                  "artPrintingId": "00000000-0000-4000-8000-000000000023",
+                  "printingRef": null
+                }
+              }
+            ],
+            "consentEpoch": "7"
+          }
+        }
+      ],
+      "expected": {
+        "sameOpId": true,
+        "oneCommit": true,
+        "pendingUntilReceipt": true
+      }
+    },
+    {
+      "case": "owner switch while response pending",
+      "steps": [
+        {
+          "action": "queue",
+          "request": {
+            "schema": 1,
+            "generation": "00000000-0000-4000-8000-000000000099",
+            "opId": "00000000-0000-4000-8000-000000000103",
+            "deckId": "00000000-0000-4000-8000-000000000001",
+            "expectedRevision": "9007199254740993",
+            "changes": [
+              {
+                "type": "putRow",
+                "row": {
+                  "id": "00000000-0000-4000-8000-000000000011",
+                  "name": "Carta Fictícia A",
+                  "board": "Commander",
+                  "count": 1,
+                  "owned": 1,
+                  "note": "edição A",
+                  "functions": [
+                    "draw"
+                  ],
+                  "oracleId": "00000000-0000-4000-8000-000000000021",
+                  "printingId": "00000000-0000-4000-8000-000000000022",
+                  "artPrintingId": "00000000-0000-4000-8000-000000000023",
+                  "printingRef": null
+                }
+              }
+            ],
+            "consentEpoch": "7"
+          }
+        },
+        "switch_to_synthetic-B",
+        "response_for_synthetic-A"
+      ],
+      "expected": {
+        "appliedToB": false,
+        "pendingOwner": "synthetic-A"
+      }
+    },
+    {
+      "case": "revocation and wrong owner/client",
+      "steps": [
+        {
+          "action": "commit",
+          "request": {
+            "schema": 1,
+            "generation": "00000000-0000-4000-8000-000000000099",
+            "opId": "00000000-0000-4000-8000-000000000103",
+            "deckId": "00000000-0000-4000-8000-000000000001",
+            "expectedRevision": "9007199254740993",
+            "changes": [
+              {
+                "type": "putRow",
+                "row": {
+                  "id": "00000000-0000-4000-8000-000000000011",
+                  "name": "Carta Fictícia A",
+                  "board": "Commander",
+                  "count": 1,
+                  "owned": 1,
+                  "note": "edição A",
+                  "functions": [
+                    "draw"
+                  ],
+                  "oracleId": "00000000-0000-4000-8000-000000000021",
+                  "printingId": "00000000-0000-4000-8000-000000000022",
+                  "artPrintingId": "00000000-0000-4000-8000-000000000023",
+                  "printingRef": null
+                }
+              }
+            ],
+            "consentEpoch": "7"
+          },
+          "consent": false
+        },
+        {
+          "action": "pull",
+          "owner": "synthetic-B",
+          "deckId": "00000000-0000-4000-8000-000000000001"
+        },
+        {
+          "action": "commit",
+          "request": {
+            "schema": 1,
+            "generation": "00000000-0000-4000-8000-000000000099",
+            "opId": "00000000-0000-4000-8000-000000000103",
+            "deckId": "00000000-0000-4000-8000-000000000001",
+            "expectedRevision": "9007199254740993",
+            "changes": [
+              {
+                "type": "putRow",
+                "row": {
+                  "id": "00000000-0000-4000-8000-000000000011",
+                  "name": "Carta Fictícia A",
+                  "board": "Commander",
+                  "count": 1,
+                  "owned": 1,
+                  "note": "edição A",
+                  "functions": [
+                    "draw"
+                  ],
+                  "oracleId": "00000000-0000-4000-8000-000000000021",
+                  "printingId": "00000000-0000-4000-8000-000000000022",
+                  "artPrintingId": "00000000-0000-4000-8000-000000000023",
+                  "printingRef": null
+                }
+              }
+            ],
+            "consentEpoch": "7"
+          },
+          "client": "other-app"
+        }
+      ],
+      "expected": {
+        "revokedStatus": 403,
+        "noOtherOwnerRows": true,
+        "wrongClientStatus": 403,
+        "mutated": false
+      }
+    },
+    {
+      "case": "invalid direct writer",
+      "steps": [
+        {
+          "action": "direct_table_write",
+          "owner": "synthetic-A"
+        }
+      ],
+      "expected": {
+        "status": 403,
+        "mutated": false
+      }
+    },
+    {
+      "case": "malformed operation and partial transaction",
+      "steps": [
+        {
+          "action": "commit",
+          "request": {
+            "schema": 1,
+            "generation": "00000000-0000-4000-8000-000000000099",
+            "opId": "00000000-0000-4000-8000-000000000109",
+            "deckId": "00000000-0000-4000-8000-000000000001",
+            "expectedRevision": "9007199254740993",
+            "changes": [
+              {
+                "type": "rename",
+                "name": "will not persist"
+              },
+              {
+                "type": "putRow",
+                "row": {
+                  "id": "00000000-0000-4000-8000-000000000012",
+                  "name": "Terreno Fictício",
+                  "board": "Main",
+                  "count": 0,
+                  "owned": 2,
+                  "note": "",
+                  "functions": null,
+                  "oracleId": null,
+                  "printingId": null,
+                  "artPrintingId": null,
+                  "printingRef": null
+                }
+              }
+            ],
+            "consentEpoch": "7"
+          }
+        }
+      ],
+      "expected": {
+        "status": 400,
+        "mutated": false,
+        "name": "Deck de teste"
+      }
+    },
+    {
+      "case": "generation stale after restore",
+      "steps": [
+        {
+          "action": "commit",
+          "request": {
+            "schema": 1,
+            "generation": "00000000-0000-4000-8000-000000000098",
+            "opId": "00000000-0000-4000-8000-000000000103",
+            "deckId": "00000000-0000-4000-8000-000000000001",
+            "expectedRevision": "9007199254740993",
+            "changes": [
+              {
+                "type": "putRow",
+                "row": {
+                  "id": "00000000-0000-4000-8000-000000000011",
+                  "name": "Carta Fictícia A",
+                  "board": "Commander",
+                  "count": 1,
+                  "owned": 1,
+                  "note": "edição A",
+                  "functions": [
+                    "draw"
+                  ],
+                  "oracleId": "00000000-0000-4000-8000-000000000021",
+                  "printingId": "00000000-0000-4000-8000-000000000022",
+                  "artPrintingId": "00000000-0000-4000-8000-000000000023",
+                  "printingRef": null
+                }
+              }
+            ],
+            "consentEpoch": "7"
+          }
+        }
+      ],
+      "expected": {
+        "status": 409,
+        "error": "resync_required",
+        "pendingPreserved": true
+      }
+    },
+    {
+      "case": "native singular model cannot represent complete data",
+      "steps": [
+        "receive portable deck with two commanders, sideboard or duplicate catalog rows",
+        "try edit from local-only MVP"
+      ],
+      "expected": {
+        "unsupportedEnvelopePreserved": true,
+        "writesBlocked": true,
+        "mergedRows": false,
+        "droppedNotes": false
+      },
+      "input": {
+        "format": "miau.decks.portable",
+        "schema": 1,
+        "decks": [
+          {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "name": "Deck de teste",
+            "rows": [
+              {
+                "id": "00000000-0000-4000-8000-000000000011",
+                "name": "Carta Fictícia A",
+                "board": "Commander",
+                "count": 1,
+                "owned": 1,
+                "note": "anotação\nprivada",
+                "functions": [
+                  "draw"
+                ],
+                "oracleId": "00000000-0000-4000-8000-000000000021",
+                "printingId": "00000000-0000-4000-8000-000000000022",
+                "artPrintingId": "00000000-0000-4000-8000-000000000023",
+                "printingRef": null
+              },
+              {
+                "id": "00000000-0000-4000-8000-000000000012",
+                "name": "Terreno Fictício",
+                "board": "Main",
+                "count": 3,
+                "owned": 2,
+                "note": "",
+                "functions": null,
+                "oracleId": null,
+                "printingId": null,
+                "artPrintingId": null,
+                "printingRef": null
+              },
+              {
+                "id": "00000000-0000-4000-8000-000000000013",
+                "name": "Terreno Fictício",
+                "board": "Sideboard",
+                "count": 1,
+                "owned": 0,
+                "note": "",
+                "functions": [],
+                "oracleId": null,
+                "printingId": null,
+                "artPrintingId": null,
+                "printingRef": null
+              },
+              {
+                "id": "00000000-0000-4000-8000-000000000015",
+                "name": "Comandante Fictício B",
+                "board": "Commander",
+                "count": 1,
+                "owned": 0,
+                "note": "preserve",
+                "functions": [
+                  "draw"
+                ],
+                "oracleId": null,
+                "printingId": null,
+                "artPrintingId": null,
+                "printingRef": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": "printing reference conversion",
+      "input": {
+        "localIdentity": "printing:/card/abc/120/en/carta",
+        "exactVerified": true,
+        "verifiedCatalogMetadata": {
+          "set": "abc",
+          "number": "120",
+          "lang": "en"
+        }
+      },
+      "expected": {
+        "printingRef": {
+          "set": "abc",
+          "number": "120",
+          "lang": "en"
+        },
+        "printingId": null,
+        "oracleId": null,
+        "identityPreserved": true
+      }
+    },
+    {
+      "case": "consent reenabled cannot replay stale outbox",
+      "steps": [
+        {
+          "action": "change_consent",
+          "from": "7",
+          "to": "8"
+        },
+        {
+          "action": "commit",
+          "request": {
+            "schema": 1,
+            "generation": "00000000-0000-4000-8000-000000000099",
+            "opId": "00000000-0000-4000-8000-000000000103",
+            "deckId": "00000000-0000-4000-8000-000000000001",
+            "expectedRevision": "9007199254740993",
+            "changes": [
+              {
+                "type": "putRow",
+                "row": {
+                  "id": "00000000-0000-4000-8000-000000000011",
+                  "name": "Carta Fictícia A",
+                  "board": "Commander",
+                  "count": 1,
+                  "owned": 1,
+                  "note": "edição A",
+                  "functions": [
+                    "draw"
+                  ],
+                  "oracleId": "00000000-0000-4000-8000-000000000021",
+                  "printingId": "00000000-0000-4000-8000-000000000022",
+                  "artPrintingId": "00000000-0000-4000-8000-000000000023",
+                  "printingRef": null
+                }
+              }
+            ],
+            "consentEpoch": "7"
+          },
+          "sessionConsentEpoch": "8"
+        }
+      ],
+      "expected": {
+        "status": 409,
+        "error": "resync_required",
+        "committed": false,
+        "pendingPreserved": true
+      }
+    },
+    {
+      "case": "printing path alone cannot prove portable reference",
+      "input": {
+        "localIdentity": "printing:/card/abc/120/en/carta",
+        "exactVerified": false,
+        "verifiedCatalogMetadata": null
+      },
+      "expected": {
+        "printingRef": null,
+        "printingId": null,
+        "oracleId": null,
+        "identityPreserved": true,
+        "automaticMatch": false
+      }
+    }
+  ]
+}
