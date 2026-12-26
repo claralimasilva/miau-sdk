@@ -154,6 +154,55 @@ class PreflightTest(unittest.TestCase):
         self.assertEqual(checks["chromium"]["status"], "ok")
         self.assertEqual(code, 0 if preflight.sys.version_info[:2] == (3, 12) else 2)
 
+    def test_flutter_exact_pin_but_dart_minimum(self):
+        self.flutter(dart="3.14.4")
+        code, checks = self.run_probe("miaugic")
+        self.assertEqual(code, 0)
+        self.assertEqual(checks["flutter-dart"]["status"], "ok")
+        self.put("flutter/bin/cache/dart-sdk/version", "4.0.0")
+        code, checks = self.run_probe("miaugic")
+        self.assertEqual(code, 2)
+        self.assertEqual(checks["flutter-dart"]["status"], "blocked")
+
+    def test_decks_browser_extension_lock_and_full_chromium(self):
+        self.put("repo/package.json", {"name": "miau-decks"})
+        self.put("repo/extension/package-lock.json", {
+            "lockfileVersion": 3,
+            "packages": {f"node_modules/{pkg}": {"version": "1.66.1"}
+                         for pkg in ("playwright", "playwright-core")}
+        })
+        for pkg in ("playwright", "playwright-core"):
+            self.put("repo/extension/node_modules/" + pkg + "/package.json",
+                     {"name": pkg, "version": "1.66.1"})
+        self.put("repo/extension/node_modules/playwright-core/browsers.json",
+                 {"browsers": [{"name": "chromium-headless-shell", "revision": "1234"},
+                               {"name": "chromium", "revision": "1235"}]})
+        header = b"\x7fELF\x02\x01" + b"\0" * 12 + b"\x3e\x00"
+        shell = self.put("browser/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell",
+                         "", True)
+        shell.write_bytes(header)
+        code, checks = self.run_probe("miau-decks", "browser", "--browser-cache", str(self.root / "browser"))
+        self.assertEqual(code, 2)
+        self.assertEqual(checks["chromium"]["status"], "blocked")
+        self.assertNotIn("linkedom", checks)
+        browser = self.put("browser/chromium-1235/chrome-linux64/chrome", "", True)
+        browser.write_bytes(header)
+        code, checks = self.run_probe("miau-decks", "browser", "--browser-cache", str(self.root / "browser"))
+        self.assertEqual(code, 0)
+        self.assertEqual(checks["extension-npm-lock"]["status"], "ok")
+        self.assertEqual(checks["chromium"]["status"], "ok")
+        self.put("repo/extension/node_modules/playwright-core/package.json",
+                 {"name": "playwright-core", "version": "1.58.2"})
+        code, checks = self.run_probe("miau-decks", "browser", "--browser-cache", str(self.root / "browser"))
+        self.assertEqual(code, 2)
+        self.assertEqual(checks["playwright-core"]["status"], "blocked")
+        self.put("repo/extension/node_modules/playwright-core/package.json",
+                 {"name": "playwright-core", "version": "1.66.1"})
+        self.put("repo/extension/package-lock.json", {"lockfileVersion": 3, "packages": {}})
+        code, checks = self.run_probe("miau-decks", "browser", "--browser-cache", str(self.root / "browser"))
+        self.assertEqual(code, 2)
+        self.assertEqual(checks["extension-npm-lock"]["status"], "blocked")
+
     def test_version_output_has_no_raw_log(self):
         self.flutter()
         self.cmd("git", "unexpected synthetic credential DO-NOT-PRINT")

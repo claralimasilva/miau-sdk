@@ -11,7 +11,7 @@ import subprocess
 import sys
 
 FLUTTER = "3.50.3"
-DART = "3.14.3"
+DART_MIN = (3, 14, 3)
 # Pins from reviewed workflows; see docs/worker-environment.md.
 PROFILES = {
     "miau-sdk": ("flutter", None, None),
@@ -100,8 +100,9 @@ class Probe:
                  "Select the prepared Flutter SDK matching the CI pin (cache must already exist).")
         sdk = cache / "dart-sdk" if cache else None
         dart_version = (sdk / "version").read_text(encoding="utf-8").strip() if sdk and nonempty(sdk / "version") else None
-        self.add("flutter-dart", dart_version == DART and executable(sdk / "bin/dart"),
-                 DART, dart_version if dart_version and VERSION.fullmatch(dart_version) else None,
+        dart_semver = tuple(map(int, dart_version.split("."))) if dart_version and VERSION.fullmatch(dart_version) else None
+        self.add("flutter-dart", bool(dart_semver and DART_MIN <= dart_semver < (4, 0, 0) and executable(sdk / "bin/dart")),
+                 ">=3.14.3 <4.0.0 (bundled)", dart_version if dart_semver else None,
                  "Prepare matching bundled Dart; do not bootstrap this SDK in preflight.")
         dart = shutil.which("dart")
         dart_path = Path(dart).resolve() if dart else None
@@ -202,20 +203,36 @@ class Probe:
         # executable proves neither its renderer nor its ability to boot. Do not launch.
 
     def browser(self, args, modules):
-        pin = "1.58.2"
+        deck = args.repo == "miau-decks"
+        pin = "1.66.1" if deck else "1.58.2"
+        if deck:
+            lock = read_json(args.directory / "extension/package-lock.json")
+            packages = lock.get("packages") if isinstance(lock, dict) else None
+            entries = [packages.get(key) for key in ("node_modules/playwright", "node_modules/playwright-core")] if isinstance(packages, dict) else []
+            locked = bool(isinstance(lock, dict) and lock.get("lockfileVersion") == 3 and len(entries) == 2 and all(isinstance(x, dict) and x.get("version") == pin for x in entries))
+            self.add("extension-npm-lock", locked, f"Playwright/core {pin} in extension/package-lock.json v3", None,
+                     "Verify the extension lockfile from the reviewed PR checkout; stop before npm ci.")
         if not self.npm_package(modules, "playwright", pin):
             return
         if not self.npm_package(modules, "playwright-core", pin):
             return
         meta = read_json(modules / "playwright-core/browsers.json")
         entries = meta.get("browsers", []) if isinstance(meta, dict) else []
-        revisions = [str(x.get("revision")) for x in entries if isinstance(x, dict) and x.get("name") == "chromium-headless-shell" and str(x.get("revision")).isdigit()]
+        revisions = [str(x.get("revision")) for x in entries if isinstance(x, dict) and x.get("name") == ("chromium" if deck else "chromium-headless-shell") and str(x.get("revision")).isdigit()]
         cache = Path(args.browser_cache) if args.browser_cache else (
             Path(os.environ["PLAYWRIGHT_BROWSERS_PATH"]) if os.environ.get("PLAYWRIGHT_BROWSERS_PATH") not in (None, "", "0") else
             (modules / "playwright-core/.local-browsers" if os.environ.get("PLAYWRIGHT_BROWSERS_PATH") == "0" else Path.home() / ".cache/ms-playwright")
         )
-        binary = cache / f"chromium_headless_shell-{revisions[0]}" / "chrome-headless-shell-linux64/chrome-headless-shell" if len(revisions) == 1 else None
-        self.add("chromium", bool(binary and elf(binary)), "pinned Playwright Chromium headless ELF", None,
+        binary_paths = []
+        if len(revisions) == 1:
+            if deck:
+                # Extension test uses launchPersistentContext(channel="chromium"),
+                # so full Chromium is required, not only the headless shell.
+                root = cache / f"chromium-{revisions[0]}"
+                binary_paths = [root / "chrome-linux64/chrome", root / "chrome-linux/chrome"]
+            else:
+                binary_paths = [cache / f"chromium_headless_shell-{revisions[0]}" / "chrome-headless-shell-linux64/chrome-headless-shell"]
+        self.add("chromium", any(elf(p) for p in binary_paths), "pinned Playwright Chromium full ELF" if deck else "pinned Playwright Chromium headless ELF", None,
                  "Prepare the pinned Chromium browser and dependencies; a shell shim is insufficient. Do not download in preflight.")
 
 
@@ -237,8 +254,8 @@ def main(argv=None):
     stack, java, image = PROFILES[args.repo]
     if args.mode in ("android-build", "emulator") and java is None:
         parser.error("Android mode has no reviewed profile for this repo")
-    if args.mode == "browser" and args.repo != "miauboxd":
-        parser.error("Browser fixture currently pinned only for Miauboxd")
+    if args.mode == "browser" and args.repo not in ("miauboxd", "miau-decks"):
+        parser.error("Browser fixture currently pinned only for Miauboxd and Miau Decks")
     check = Probe()
     try:
         marker = {"flutter": "pubspec.yaml", "kotlin": "gradle/wrapper/gradle-wrapper.properties", "node": "package.json"}[stack]
@@ -248,8 +265,9 @@ def main(argv=None):
                   "Select Python 3.10+ from approved environment.")
         check.version("git", ["--version"], r"git version (\d+\.\d+\.\d+)")
         flutter_root = check.flutter() if stack == "flutter" else None
-        modules = args.node_modules or args.directory / "node_modules"
-        if stack == "node":
+        deck_browser = args.repo == "miau-decks" and args.mode == "browser"
+        modules = args.node_modules or args.directory / ("extension/node_modules" if deck_browser else "node_modules")
+        if stack == "node" and not deck_browser:
             check.node(22)
             lock = read_json(args.directory / "package-lock.json")
             locked = lock.get("packages", {}).get("node_modules/linkedom", {}).get("version") if isinstance(lock, dict) and isinstance(lock.get("packages"), dict) else None
@@ -262,9 +280,12 @@ def main(argv=None):
             check.version("java", ["-version"], r'version "(\d+(?:\.\d+)*)', java, major=True)
             check.version("javac", ["-version"], r"^javac (\d+(?:\.\d+)*)", java, major=True)
         if args.mode == "browser":
-            check.add("browser-python", sys.version_info[:2] == (3, 12), "3.12", ".".join(map(str, sys.version_info[:2])),
-                      "Select the Python version used by the Miauboxd browser CI.")
-            check.node()
+            if deck_browser:
+                check.node(22)
+            else:
+                check.add("browser-python", sys.version_info[:2] == (3, 12), "3.12", ".".join(map(str, sys.version_info[:2])),
+                          "Select the Python version used by the Miauboxd browser CI.")
+                check.node()
             check.browser(args, modules)
     except (OSError, ValueError, TypeError, AttributeError):
         # Raw exceptions may contain paths or environment data. Stop without retry.

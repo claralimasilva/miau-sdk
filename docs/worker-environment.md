@@ -23,9 +23,10 @@ Modos:
 - **emulator**: além do build, confere platform-tools, executável do emulador,
   imagem x86_64 instalada, acesso a KVM e nó de renderização GPU. Não cria AVD,
   não inicia guest e não mede renderer. Se não houver GPU host acessível, pare.
-- **browser**: perfil dedicado ao smoke web do Miauboxd, com Python 3.12,
-  Node/npm, Playwright 1.58.2 e Chromium headless ELF x86_64 correspondente
-  à revisão declarada no pacote. Não abre navegador e não aceita um mero shim.
+- **browser**: Miauboxd (Python 3.12, Node/npm, Playwright 1.58.2, Chromium
+  headless shell) ou Miau Decks extensão (Node 22, lockfile da extensão,
+  Playwright/core 1.66.1, Chromium completo). Exige ELF x86_64 da revisão
+  declarada no pacote, não abre navegador e não aceita um mero shim.
 
 Android: forneça a versão de Build Tools que o AGP/workflow seleciona, depois
 de verificar a documentação/configuração do checkout exato. O API da imagem
@@ -44,12 +45,19 @@ python3 -B /caminho/miau-sdk/scripts/worker_preflight.py \
 python3 -B /caminho/miau-sdk/scripts/worker_preflight.py \
   --repo miauboxd --directory /caminho/Miauboxd --mode browser \
   --node-modules /caminho/miau-browser/node_modules --json
+
+# Miau Decks Chrome/Brave: o checkout deve conter extension/package-lock.json.
+python3 -B /caminho/miau-sdk/scripts/worker_preflight.py \
+  --repo miau-decks --directory /caminho/miau-decks --mode browser --json
 ~~~
 
 O cache do Chromium é o caminho específico de PLAYWRIGHT_BROWSERS_PATH (ou
 ~/.cache/ms-playwright); também é possível informar --browser-cache.
 O diretório do módulo não precisa estar dentro do repo: use o mesmo
-NODE_PATH/prefixo isolado do workflow. Não procura o computador inteiro.
+NODE_PATH/prefixo isolado do workflow. Para Decks extensão, o padrão é
+extension/node_modules e o teste usa launchPersistentContext(channel="chromium"),
+por isso Chromium completo é obrigatório, não só headless shell. O perfil
+quality do Decks continua separado, com linkedom e lockfile da raiz. Não procura o computador inteiro.
 
 ## Pins revisados
 
@@ -58,29 +66,35 @@ outras branches ou releases. Confirme o workflow do HEAD que vai testar; se
 o pin mudou, atualize e revise o perfil antes de usar. O SDK não muda o
 compilador do consumidor automaticamente.
 
-| Repo | Flutter / Dart | JDK Android | Imagem CI | Evidência (HEAD + caminho) |
+| Repo | Flutter / mínimo Dart bundlado | JDK Android | Imagem CI | Evidência (HEAD + caminho) |
 | --- | --- | --- | --- | --- |
-| miau-sdk | 3.50.3 / 3.14.3 | — | — | 0a89d59, Flutter quality e kit-contract |
-| Miauboxd | 3.50.3 / 3.14.3 | 21 | 34/google_apis/x86_64 | 1796b80, quality-checks.yml e screenshots.yml |
-| miaugic | 3.50.3 / 3.14.3 | 21 | — | 982fe7e, quality.yml; pubspec exige Dart >=3.14.3 |
-| miau-treino | 3.50.3 / 3.14.3 | 21 | 34/google_apis/x86_64 | 799325c, quality-checks.yml e android-startup-smoke.yml (NDK 28.2.13676358) |
-| miau-remedios | 3.50.3 / 3.14.3 | 17 | — | 693cc60, quality-checks.yml |
-| miau-croche | 3.50.3 / 3.14.3 | 21 | — | 3980910, quality-checks.yml |
+| miau-sdk | 3.50.3 / >=3.14.3 <4.0.0 | — | — | 0a89d59, Flutter quality e kit-contract |
+| Miauboxd | 3.50.3 / >=3.14.3 <4.0.0 | 21 | 34/google_apis/x86_64 | 1796b80, quality-checks.yml e screenshots.yml |
+| miaugic | 3.50.3 / >=3.14.3 <4.0.0 | 21 | — | 982fe7e, quality.yml; pubspec exige Dart >=3.14.3 |
+| miau-treino | 3.50.3 / >=3.14.3 <4.0.0 | 21 | 34/google_apis/x86_64 | 799325c, quality-checks.yml e android-startup-smoke.yml (NDK 28.2.13676358) |
+| miau-remedios | 3.50.3 / >=3.14.3 <4.0.0 | 17 | — | 693cc60, quality-checks.yml |
+| miau-croche | 3.50.3 / >=3.14.3 <4.0.0 | 21 | — | 3980910, quality-checks.yml |
 | miauyomi | Kotlin/Gradle wrapper | 21 | 35/google_apis/x86_64 | a6b7681, .github/.java-version, build_pull_request.yml, miauyomi-account-android.yml; AndroidConfig.COMPILE_SDK = 36 |
 | miau-decks | Node 22, npm instalado, lockfile v3/linkedom 0.18.12 | — | — | 19ff65a, release.yml, package.json, package-lock.json |
+| Decks extensão (PR #4) | Node 22, Playwright/core 1.66.1 | — | Chromium completo | e5d26e4, chromium.yml, extension/package-lock.json e extension/test.cjs |
 
-O Flutter do SDK é conferido por cache/metadados existentes e a resolução do
-Dart do PATH pelo mesmo SDK, sem chamar flutter --version (que pode preparar
-cache). Um SDK 3.50.1 / Dart 3.14.0 não satisfaz o workflow 3.50.3 / 3.14.3.
+O Flutter é conferido pelos metadados existentes, com pin exato 3.50.3, e o
+Dart do PATH deve vir do mesmo SDK. Não chamamos flutter --version (que pode
+preparar cache). Exigimos Dart bundlado estável >=3.14.3 <4.0.0 como piso
+compatível com o pubspec revisado do Miaugic; não afirmamos uma versão exata
+do Dart distribuído pelo Flutter sem metadados oficiais de release. Um SDK
+3.50.1 / Dart 3.14.0 não satisfaz esse preflight.
 O JDK 21 usado para executar Gradle no Miauyomi não altera o target JVM 17
 do código. O lockfile do Decks é inspecionado para a versão relevante; a
 verificação integral da resolução continua no npm ci/build:check do projeto.
-O workflow do SDK também usa Dart 3.14.3 para o pacote Dart puro miau_core;
-o preflight padrão confere o Dart bundlado, não substitui esse job.
+O workflow do SDK fixa Dart **3.14.3 exato** no job do pacote Dart puro
+miau_core; essa é uma seleção independente do Flutter. O preflight padrão
+confere o Dart bundlado e não substitui esse job.
 
 O smoke web Boxd está em Ubuntu 24.04 (Playwright 1.58.2; Python 3.12).
 Não exija Node 22 no Boxd porque o workflow consultado não fixa major;
-não exija Playwright/Chromium nem linkedom de todo worker.
+não exija Playwright/Chromium nem linkedom de todo worker. O PR #4 da extensão
+Decks fixa Node 22 e sua própria dependência Playwright 1.66.1, distinta do Boxd.
 
 ## Preparação explícita (somente após aprovação)
 
@@ -152,6 +166,15 @@ atual usa esse prefixo temporário):
 python3 -m pip install Pillow
 npm install --prefix "$RUNNER_TEMP/miau-browser" playwright@1.58.2
 "$RUNNER_TEMP/miau-browser/node_modules/.bin/playwright" install --with-deps chromium
+~~~
+
+No checkout descartável da extensão Decks, com Node 22 pronto, o fluxo
+revisado do PR #4 utiliza:
+
+~~~sh
+cd /caminho/miau-decks/extension
+npm ci --ignore-scripts
+./node_modules/.bin/playwright install --with-deps chromium
 ~~~
 
 Não repita download bloqueado, não tente instalar Chromium por uma fonte
