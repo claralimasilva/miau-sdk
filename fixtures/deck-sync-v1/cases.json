@@ -1488,8 +1488,13 @@
     {
       "case": "printing reference conversion",
       "input": {
-        "localIdentity": "printing:abc/120/en",
-        "exactVerified": true
+        "localIdentity": "printing:/card/abc/120/en/carta",
+        "exactVerified": true,
+        "verifiedCatalogMetadata": {
+          "set": "abc",
+          "number": "120",
+          "lang": "en"
+        }
       },
       "expected": {
         "printingRef": {
@@ -1548,6 +1553,21 @@
         "error": "resync_required",
         "committed": false,
         "pendingPreserved": true
+      }
+    },
+    {
+      "case": "printing path alone cannot prove portable reference",
+      "input": {
+        "localIdentity": "printing:/card/abc/120/en/carta",
+        "exactVerified": false,
+        "verifiedCatalogMetadata": null
+      },
+      "expected": {
+        "printingRef": null,
+        "printingId": null,
+        "oracleId": null,
+        "identityPreserved": true,
+        "automaticMatch": false
       }
     }
   ]
