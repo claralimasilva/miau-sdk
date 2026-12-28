@@ -208,7 +208,8 @@
       "expected": {
         "status": 409,
         "error": "revision_conflict",
-        "actualRevision": "9007199254740995"
+        "actualRevision": "9007199254740995",
+        "deleted": false
       }
     },
     "downgrade": {
@@ -241,7 +242,8 @@
       "expected": {
         "status": 409,
         "error": "schema_upgrade_required",
-        "unchanged": true
+        "unchanged": true,
+        "requiredSchema": 2
       }
     },
     "unsupportedNative": {
@@ -275,6 +277,146 @@
         "status": 409,
         "error": "schema_upgrade_required",
         "requiredSchema": 2
+      }
+    },
+    "consent": {
+      "initialDisabled": {
+        "request": {
+          "schema": 2,
+          "enabled": false,
+          "expectedGeneration": null,
+          "expectedConsentEpoch": null
+        },
+        "expected": {
+          "response": {
+            "schema": 2,
+            "generation": null,
+            "consentEpoch": null,
+            "consentEnabled": false
+          },
+          "spaceCreated": false
+        }
+      },
+      "staleGeneration": {
+        "request": {
+          "schema": 2,
+          "enabled": true,
+          "expectedGeneration": "00000000-0000-4000-8000-000000000098",
+          "expectedConsentEpoch": "7"
+        },
+        "expected": {
+          "status": 409,
+          "error": "resync_required",
+          "unchanged": true
+        }
+      },
+      "noOp": {
+        "request": {
+          "schema": 2,
+          "enabled": true,
+          "expectedGeneration": "00000000-0000-4000-8000-000000000099",
+          "expectedConsentEpoch": "7"
+        },
+        "expected": {
+          "response": {
+            "schema": 2,
+            "generation": "00000000-0000-4000-8000-000000000099",
+            "consentEpoch": "7",
+            "consentEnabled": true
+          },
+          "changed": false
+        }
+      },
+      "revoke": {
+        "request": {
+          "schema": 2,
+          "enabled": false,
+          "expectedGeneration": "00000000-0000-4000-8000-000000000099",
+          "expectedConsentEpoch": "7"
+        },
+        "expected": {
+          "response": {
+            "schema": 2,
+            "generation": "00000000-0000-4000-8000-000000000099",
+            "consentEpoch": "8",
+            "consentEnabled": false
+          },
+          "changed": true
+        }
+      },
+      "reconsent": {
+        "request": {
+          "schema": 2,
+          "enabled": true,
+          "expectedGeneration": "00000000-0000-4000-8000-000000000099",
+          "expectedConsentEpoch": "8"
+        },
+        "expected": {
+          "response": {
+            "schema": 2,
+            "generation": "00000000-0000-4000-8000-000000000099",
+            "consentEpoch": "9",
+            "consentEnabled": true
+          },
+          "changed": true
+        }
+      },
+      "archivedV1Receipt": {
+        "request": {
+          "schema": 2,
+          "generation": "00000000-0000-4000-8000-000000000099",
+          "consentEpoch": "7",
+          "opId": "00000000-0000-4000-8000-000000000101",
+          "deckId": "00000000-0000-4000-8000-000000000001",
+          "expectedRevision": "9007199254740993",
+          "changes": [
+            {
+              "type": "putRow",
+              "row": {
+                "id": "00000000-0000-4000-8000-000000000016",
+                "name": "Carta Fictícia A",
+                "board": "Main",
+                "count": 1,
+                "owned": 0,
+                "note": "considerar 🐈\nsegunda versão",
+                "functions": null,
+                "oracleId": "00000000-0000-4000-8000-000000000021",
+                "printingId": "00000000-0000-4000-8000-000000000022",
+                "artPrintingId": "00000000-0000-4000-8000-000000000023",
+                "printingRef": null
+              }
+            }
+          ]
+        },
+        "receipt": {
+          "schema": 1,
+          "opId": "00000000-0000-4000-8000-000000000101",
+          "deckId": "00000000-0000-4000-8000-000000000001",
+          "revision": "9007199254740993",
+          "cursor": "9007199254740994",
+          "generation": "00000000-0000-4000-8000-000000000098",
+          "consentEpoch": "7",
+          "status": "committed"
+        },
+        "expected": {
+          "status": 409,
+          "error": "resync_required",
+          "unchanged": true
+        }
+      },
+      "staleEpoch": {
+        "request": {
+          "schema": 2,
+          "enabled": true,
+          "expectedGeneration": "00000000-0000-4000-8000-000000000099",
+          "expectedConsentEpoch": "7"
+        },
+        "expected": {
+          "status": 409,
+          "error": "resync_required",
+          "unchanged": true,
+          "currentConsentEpoch": "8"
+        }
       }
     }
   }

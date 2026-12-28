@@ -45,3 +45,42 @@ function checkFixture(f,eq,ok){
 test('v2 fixture preserves row identity, exact CAS, tombstones and negotiated version', () => {
   checkFixture(fixture, assert.deepEqual, assert.ok);
 });
+
+function checkConsentFixture(f,eq,ok){
+ const sc=f.scenarios,c=sc.consent,initial=f.initial;
+ eq(sc.staleCAS.expected.deleted,false);eq(sc.downgrade.expected.requiredSchema,2);
+ const disabled=c.initialDisabled;
+ eq(disabled.request,{schema:2,enabled:false,expectedGeneration:null,expectedConsentEpoch:null});
+ eq(disabled.expected,{response:{schema:2,generation:null,consentEpoch:null,consentEnabled:false},spaceCreated:false});
+ eq(c.staleGeneration.request.expectedConsentEpoch,initial.consentEpoch);
+ eq(c.staleGeneration.request.enabled,true);
+ ok(c.staleGeneration.request.expectedGeneration!==initial.generation);
+ eq(c.staleGeneration.expected,{status:409,error:"resync_required",unchanged:true});
+ eq(c.noOp.request.expectedConsentEpoch,initial.consentEpoch);
+ eq(c.noOp.request.expectedGeneration,initial.generation);
+ eq(c.noOp.expected.response.consentEpoch,initial.consentEpoch);
+ eq(c.noOp.expected.changed,false);
+ eq(c.revoke.request.enabled,false);
+ eq(c.revoke.request.expectedConsentEpoch,initial.consentEpoch);
+ eq(c.revoke.request.expectedGeneration,initial.generation);
+ eq(c.revoke.expected.response.consentEnabled,false);
+ eq(c.revoke.expected.response.consentEpoch,(BigInt(initial.consentEpoch)+1n).toString());
+ eq(c.staleEpoch.request.expectedGeneration,initial.generation);
+ eq(c.staleEpoch.expected.currentConsentEpoch,c.revoke.expected.response.consentEpoch);
+ ok(c.staleEpoch.request.expectedConsentEpoch!==c.staleEpoch.expected.currentConsentEpoch);
+ eq(c.staleEpoch.expected.status,409);eq(c.staleEpoch.expected.unchanged,true);
+ eq(c.reconsent.request.expectedConsentEpoch,c.revoke.expected.response.consentEpoch);
+ eq(c.reconsent.request.expectedGeneration,initial.generation);
+ eq(c.reconsent.request.enabled,true);
+ eq(c.reconsent.expected.response.generation,initial.generation);
+ eq(c.reconsent.expected.response.consentEpoch,(BigInt(c.revoke.expected.response.consentEpoch)+1n).toString());
+ eq(c.archivedV1Receipt.receipt.schema,1);
+ eq(c.archivedV1Receipt.request.schema,2);
+ eq(c.archivedV1Receipt.receipt.opId,c.archivedV1Receipt.request.opId);
+ ok(c.archivedV1Receipt.receipt.generation!==c.archivedV1Receipt.request.generation);
+ eq(c.archivedV1Receipt.expected,{status:409,error:"resync_required",unchanged:true});
+}
+
+test('v2 consent fixture fences generation and epoch including no-op and archived receipt', () => {
+  checkConsentFixture(fixture, assert.deepEqual, assert.ok);
+});
