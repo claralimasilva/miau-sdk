@@ -1,0 +1,53 @@
+{
+  "format": "miau.decks.portable",
+  "schema": 1,
+  "decks": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "name": "Deck de teste",
+      "rows": [
+        {
+          "id": "00000000-0000-4000-8000-000000000011",
+          "name": "Carta Fictícia A",
+          "board": "Commander",
+          "count": 1,
+          "owned": 1,
+          "note": "anotação\nprivada",
+          "functions": [
+            "draw"
+          ],
+          "oracleId": "00000000-0000-4000-8000-000000000021",
+          "printingId": "00000000-0000-4000-8000-000000000022",
+          "artPrintingId": "00000000-0000-4000-8000-000000000023",
+          "printingRef": null
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000012",
+          "name": "Terreno Fictício",
+          "board": "Main",
+          "count": 3,
+          "owned": 2,
+          "note": "",
+          "functions": null,
+          "oracleId": null,
+          "printingId": null,
+          "artPrintingId": null,
+          "printingRef": null
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000013",
+          "name": "Terreno Fictício",
+          "board": "Sideboard",
+          "count": 1,
+          "owned": 0,
+          "note": "",
+          "functions": [],
+          "oracleId": null,
+          "printingId": null,
+          "artPrintingId": null,
+          "printingRef": null
+        }
+      ]
+    }
+  ]
+}
