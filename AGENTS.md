@@ -10,6 +10,7 @@ e os guias dos módulos que serão usados.
 | Mesclagem e cache prontos em Dart, ou casos de teste para Kotlin | [miau_core](packages/miau_core/README.md) |
 | Login, termos ou atualização do APK | [Conta](docs/conta-miau.md), [privacidade](docs/miau-privacy.md), [atualização](docs/miau-update.md) |
 | Identidade visual, símbolos e ícones | [Galeria de ícones Miau](docs/icones-miau.md) |
+| Criar, alterar ou auditar interfaces e fluxos de uso real | [Skill UX de uso real](.agents/skills/ux-uso-real/SKILL.md), além dos padrões técnicos aplicáveis |
 | Preparar ambiente de trabalho, build, emulador ou browser | [Preflight dos workers](docs/worker-environment.md) |
 | Workflow, assinatura ou release | [Kit de CI e release](docs/ci-release-kit.md) |
 
