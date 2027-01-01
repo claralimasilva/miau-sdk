@@ -2,7 +2,9 @@
 
 Este é o checklist de arquitetura, UX e validação para novos apps e grandes
 refatorações. Leia antes de criar a primeira tela ou configurar a distribuição.
-Atualizado em 23/12/2026 a partir dos aprendizados do ecossistema.
+Atualizado em 01/01/2027 a partir dos aprendizados do ecossistema.
+
+Antes de definir os batches, aplique também a [skill Planejamento e entrega dos Miau Apps](../.agents/skills/planejamento-entrega-miau/SKILL.md): ela traz a matriz de aplicabilidade, critérios de aceite e requisitos complementares aprendidos no Miau Carro. Retome a mesma matriz antes da versão oficial.
 
 **Não confunda padrão desejado com módulo pronto.** O SDK Flutter já oferece
 tema, welcome, Conta Miau por adaptadores, registro de termos/privacidade,

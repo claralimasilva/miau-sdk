@@ -15,7 +15,7 @@ Importar o SDK não inicia login, abre links, faz chamadas de rede ou altera arq
 
 ## Usar em um app novo
 
-**Antes de começar:** leia o [checklist de padrões para novos Miau Apps](docs/padrao-novos-apps.md) e as [instruções para agentes](AGENTS.md). Inclua a referência no `AGENTS.md` do novo repositório. O checklist também distingue os módulos já disponíveis dos contratos que ainda precisam de implementação no consumidor.
+**Antes de começar:** leia o [checklist de padrões para novos Miau Apps](docs/padrao-novos-apps.md), a [skill de planejamento e entrega](.agents/skills/planejamento-entrega-miau/SKILL.md) e as [instruções para agentes](AGENTS.md). Inclua a referência no `AGENTS.md` do novo repositório. O checklist também distingue os módulos já disponíveis dos contratos que ainda precisam de implementação no consumidor.
 
 O SDK usa o [Material separado do Flutter 3.50](https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui). O app consumidor deve declarar `material_ui` para os próprios imports; apps legados não devem misturar os dois tipos de tema.
 
@@ -51,6 +51,8 @@ MaterialApp(
 `MiauPalette.neutral` oferece a paleta neutra. `useBundledFonts: false` mantém fontes locais declaradas pelo app. A tela aceita ações secundárias e links de termos/privacidade, sem fazer login nem guardar dados. Conecte autenticação e aceite pelos módulos opt-in, sem trocar a sessão nem o armazenamento existentes.
 
 ## Guias dos módulos
+
+- [Planejamento e entrega dos Miau Apps](.agents/skills/planejamento-entrega-miau/SKILL.md): checklist obrigatório antes do Batch 1 e da auditoria final, com requisitos de base (visual, temas, conta, backup, release) e automações específicas do domínio. Não é módulo de runtime.
 
 - [UX de uso real](.agents/skills/ux-uso-real/SKILL.md): referência comum obrigatória para criar, alterar ou auditar interfaces dos Miau Apps (Flutter, Kotlin, Web, extensões e outras plataformas). É uma skill reutilizável por agentes; não é um módulo de runtime. Ao trabalhar em outro repositório, leia o arquivo do SDK antes de mudar a interface.
 
