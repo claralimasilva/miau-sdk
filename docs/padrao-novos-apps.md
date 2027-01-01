@@ -150,6 +150,8 @@ stacks seguem o mesmo contrato comportamental, sem importar Flutter.
 
 - [ ] Antes de criar, alterar ou auditar qualquer tela ou fluxo de interface, ler a [skill UX de uso real](../.agents/skills/ux-uso-real/SKILL.md) e aplicar o checklist de verificação ao fluxo real. Vale para todos os Miau Apps e plataformas, mesmo quando não importam o SDK Flutter. Não confundir guideline com componente implementado nem declarar teste físico sem evidência.
 
+- [ ] Em apps Flutter/Dart, consultar a [skill Auditoria de bugs Flutter](../.agents/skills/auditoria-bugs-flutter/SKILL.md) ao auditar, revisar PRs ou corrigir telas e integrações. Verificar as classes de bugs aplicáveis e testar a regressão sem assumir que a presença de um padrão no código prova um defeito.
+
 - [ ] Reusar paletas, Nunito/Quicksand, modo claro/escuro, welcome do SDK e os ícones
   oficiais específicos de cada app. Ícone de notificação Android monocromático quando
   necessário; barra de status com contraste. Não deixar marca do upstream.
