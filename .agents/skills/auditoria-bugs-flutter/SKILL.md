@@ -1,6 +1,6 @@
 ---
 name: auditoria-bugs-flutter
-description: "Guia geral para caçar e prevenir classes recorrentes de bugs em apps Flutter/Dart: vazamento visual de Material/InkWell em listas roláveis, restrições de AlertDialog, gestos conflitantes, falta de cache/paginação, timeouts implícitos e layout quebrado em telas pequenas ou texto ampliado. Use ao auditar, revisar PRs ou corrigir telas e integrações. Inclui ciclo de vida assíncrono, navegação, sincronização, persistência, memória, recuperação e testes de regressão."
+description: "Guia geral para caçar e prevenir classes recorrentes de bugs em apps Flutter/Dart: vazamento visual de Material/InkWell em listas roláveis, restrições de AlertDialog, gestos conflitantes, falta de cache/paginação, timeouts implícitos e layout quebrado em telas pequenas ou texto ampliado. Use ao auditar, revisar PRs ou corrigir telas e integrações. Inclui ciclo de vida assíncrono, navegação, sincronização, persistência, memória, recuperação e testes de regressão. Cobre também HTTP, tarefas em segundo plano e CI/release."
 ---
 
 # Auditoria Geral de Bugs Flutter/Dart
@@ -56,6 +56,8 @@ Use este checklist sempre que revisar uma tela, diálogo, sheet ou camada de dad
 - **Correção padrão:**
   - Diferenciar busca rápida (limite curto) de listagem completa/paginada.
   - Todo endpoint novo deve reutilizar o mesmo cache com TTL e chave escopada (escopo + página + termo).
+  - Não descartar o corpo estruturado de respostas não 2xx: interpretar códigos como 409, 422 e 429, limitar o tamanho do corpo, tratar conteúdo inválido e não expor segredos. Distinguir conflito, validação, rate limit e indisponibilidade.
+  - Reutilizar o cliente HTTP do projeto, com limites explícitos de conexão, leitura e duração total quando suportados; não criar um cliente por tela ou requisição. Evitar dependência de consultas anônimas sujeitas a rate limit no caminho crítico se um manifesto oficial validado, cache adequado ou download direto resolver. Respeitar `Retry-After` quando aplicável, sem fazer fallback que contorne autenticação.
   - Validar parâmetros de página, tamanho máximo de resposta, host fixo e `Duration` explícita de timeout (nunca depender de variável implícita).
 
 ## 6. Quebra de análise estática e assinaturas de modelo
@@ -75,6 +77,8 @@ Use este checklist sempre que revisar uma tela, diálogo, sheet ou camada de dad
   - Após cada espera relevante, conferir `mounted` antes de usar o estado/contexto do widget. Para a mesma tela ainda montada, validar também a identidade da consulta, da obra e da sessão; `mounted` sozinho não impede respostas antigas.
   - Usar debounce, cancelamento quando suportado e identificador de geração/requisição. Aplicar somente resultados da intenção ainda atual; desativar/reabilitar loading sem deixar uma requisição antiga limpar o estado de outra.
   - Cancelar subscriptions, timers e operações substituídas no ciclo de vida adequado; escopar cache e gravações por conta e entidade. Não servir dados privados de uma sessão encerrada.
+  - Fluxos que consomem autorização de uso único (OAuth, confirmação de uma operação, pagamento quando existente) precisam de deduplicação e estado da operação fora do ciclo de vida de uma única tela. Recriar a Activity/Widget não pode consumir novamente o código ou repetir uma escrita; conferir sessão, identidade e resultado anterior, e liberar estado terminal com segurança. Não persistir códigos, tokens ou segredos em logs ou armazenamento sem proteção.
+  - Representar a carga inicial separadamente de “lista vazia”. Garantir que as dependências lidas pelo loader estejam nas chaves/condições de recomposição. Conservar rascunho, seleção e progresso concluído ao rotacionar ou abrir permissões do sistema, sem reexecutar a operação.
 - **Teste de regressão:** iniciar A, iniciar B, responder B antes de A; fechar a tela ou trocar de conta enquanto A está pendente. Nenhuma resposta obsoleta altera a UI ou os dados da sessão nova.
 
 ## 9. Navegação, deep links e sobreposições
@@ -84,6 +88,7 @@ Use este checklist sempre que revisar uma tela, diálogo, sheet ou camada de dad
   - Tratar cold start e warm start pelo mesmo roteamento, validando destino, escopo e sessão. Resolver concorrência entre links; a intenção vigente deve chegar à rota visível, sem abrir uma tela escondida atrás de modal ou leitor. Preservar alterações não salvas; confirmar antes de descartá-las.
   - Exibir erros e confirmações sobre a superfície que os originou. Usar o contexto/navegador correto, fechar apenas o overlay correspondente e restaurar foco, seleção e posição quando voltar. Não empilhar telas duplicadas a cada toque.
   - Respeitar SafeArea, teclado, áreas de toque, navegação nativa e gesto de Voltar. O usuário deve conseguir cancelar um diálogo ou sair primeiro do modo de seleção.
+  - Ao chamar navegador, intent, deep link, app externo ou processo, tratar retorno e exceção, incluindo destino indisponível. Diferenciar “abertura solicitada” de “operação concluída”; mostrar falha acionável e preservar o contexto em vez de desaparecer silenciosamente.
 - **Teste de regressão:** abrir A, entrar numa sobreposição ou leitor, receber link para B com app em primeiro e segundo plano; B fica visível e Voltar retorna ao contexto previsto. Testar teclado aberto, 320 dp, claro/escuro e cancelamento.
 
 ## 10. Sincronização, identidade e conflitos
@@ -102,6 +107,9 @@ Use este checklist sempre que revisar uma tela, diálogo, sheet ou camada de dad
   - Separar dados duráveis de projeções/cache; confirmar sucesso só após o ponto de persistência previsto. Usar transações ou escrita atômica conforme o armazenamento. Se houver efeitos externos (alarme, notificação), torná-los recuperáveis e idempotentes sem prometer atomicidade de sistemas separados.
   - Versionar formatos/migrações, validar antes de substituir dados, preservar valores desconhecidos/legados quando o contrato exigir e manter recuperação segura. Nunca apagar armazenamento, alterar assinatura/identificador do app ou reinstalar como correção de rotina.
   - Preservar dados preenchidos em falhas e evitar gravações duplicadas ao tocar duas vezes; distinguir restauração, backup e sincronização. Não gravar secrets ou dados sensíveis em logs.
+  - Não reutilizar IDs, chaves ou valores persistidos de enums antigos em novas funcionalidades; reservar os identificadores descontinuados, migrar explicitamente e tratar valores legados como neutros ou desconhecidos, sem alterar silenciosamente o significado dos dados.
+  - Distinguir arquivo ausente, chave invalidada, erro de integridade, acesso negado e conteúdo corrompido. Isolar o registro ilegível sem apagá-lo automaticamente; preservar o original protegido, oferecer recuperação ou reautenticação segura quando possível. Nunca contornar criptografia para recuperar acesso.
+  - Definir o contrato de importações e lotes: quando a integridade exige atomicidade, rejeitar todo o lote sem gravar parcial. Quando itens independentes permitem recuperação parcial, isolar os inválidos, contabilizar e informar cada falha sem perder os válidos nem declarar sucesso integral.
 - **Teste de regressão:** matar/reabrir o processo em pontos relevantes, simular falha entre gravações, atualizar a partir de fixture com dados antigos, restaurar, testar repetição de operação, integridade dos dados e retorno do fluxo real. Usar dados sintéticos, nunca limpar a instalação de uma pessoa para testar.
 
 ## 12. Memória, bateria e desempenho
@@ -111,6 +119,7 @@ Use este checklist sempre que revisar uma tela, diálogo, sheet ou camada de dad
   - Definir quem é dono de cada recurso e descartá-lo no momento correto, sem descartar objetos que pertencem a outro widget. Cancelar trabalho inútil ao sair; preservar somente atividades em segundo plano autorizadas e necessárias.
   - Usar dimensões de decodificação adequadas à exibição, cache com limite, listas lazy e leitura incremental de arquivos/imagens quando apropriado. Evitar manter várias cópias grandes em memória; não impor limite agregado arbitrário sem medir o cenário.
   - Deduplicar chamadas, reduzir rebuilds à parte afetada e medir antes de otimizar. Usar profiler/DevTools e cenários repetidos quando disponíveis; não atribuir fechamento a falta de RAM sem evidência nem matar processos do sistema indiscriminadamente.
+  - Evitar I/O bloqueante, descompactação, cálculos e agregações pesadas na thread/isolate de UI. Usar APIs assíncronas para I/O e isolate/worker adequado para CPU intensiva, com cancelamento e limites; não mover trabalho trivial sem medir custo.
 - **Teste de regressão:** repetir abertura/fechamento, scroll e troca de tema ou aba; medir frames, alocações, chamadas e memória com carga representativa. Testar arquivo grande e rede lenta; registrar dispositivo, cenário e limitações, sem inventar métricas.
 
 ## 13. Estados de falha e recuperação de UX
@@ -120,10 +129,31 @@ Use este checklist sempre que revisar uma tela, diálogo, sheet ou camada de dad
   - Diferenciar carregando, vazio real, offline/cache disponível, sucesso parcial, timeout, sem permissão, erro e cancelado. Manter dados úteis anteriores e indicar desatualização quando necessário; não transformar falha de rede em “não encontrado”.
   - Mostrar mensagem perto da ação, com próximo passo possível. Oferecer tentativa novamente, cancelar ou continuar sem integração quando couber. Preservar campos, rolagem e escolhas; impedir envio duplicado e restaurar controles no término correto.
   - Timeout e retry com limites explícitos, respeitar cancelamento e idempotência; não repetir silenciosamente operações de escrita ambíguas. Não mostrar detalhes de exceção, tokens ou dados privados na UI comum.
+  - Derivar ações disponíveis do mesmo estado real: não mostrar simultaneamente Entrar/Sair, habilitar ações que ainda não podem ser concluídas ou atribuir falha de rede à versão do app. Exigir confirmação proporcional para ações destrutivas e irreversíveis.
+  - Verificar textos nos idiomas mantidos pelo projeto, nomes, pluralização, unidades, números, datas e versões consistentes entre telas; evitar strings técnicas ou órfãs que aparecem só em uma condição de falha.
 - **Teste de regressão:** sucesso, vazio, timeout, offline com/sem cache, permissão negada, erro parcial, cancelamento e retry. Conferir recuperação da UI e ausência de duplicação ou perda de dados.
 
 ---
 
+## 14. Tarefas em segundo plano, continuidade e retries
+- **Sintoma:** uma sincronização grande termina parcialmente sem avisar, a fila usa backoff mesmo quando há progresso, um erro transitório adia trabalho por dias, ou um job antigo continua após logout/cancelamento.
+- **Como procurar no código:** agendadores nativos, Workers/WorkManager, timers, filas, paginação, retornos `success`/`retry`/`failure`, backoff, limites de execução e concorrência com ações da UI.
+- **Correção padrão:**
+  - Persistir cursor/checkpoint da operação. Encadear explicitamente trabalho restante quando houve progresso real, respeitando limites da plataforma; reservar retry com backoff, faixa aleatória quando cabível e limite para falhas transitórias recuperáveis. Nunca mascarar falha como sucesso só porque foi capturada.
+  - Classificar falhas permanentes (autorização revogada, dados inválidos), transitórias (rede/indisponibilidade) e cancelamento; atualizar estado e reagendar somente dentro do contrato autorizado. Não repetir operação irreversível sem idempotência.
+  - Cancelar jobs incompatíveis e invalidar a geração de sessão ao sair, trocar conta ou cancelar. Impedir duplo clique e verificar escopo antes de efeitos e confirmação. Não confiar exclusivamente no cancelamento para bloquear uma resposta que já estava em trânsito.
+- **Teste de regressão:** lote maior que uma janela de execução, progresso entre páginas, rede cai e volta, processo reinicia, logout durante execução e toque repetido. Verificar checkpoint, término, consumo limitado e ausência de gravações duplicadas/obsoletas.
+
+## 15. Pipelines de CI e release
+- **Sintoma:** CI verde sem artefato distribuível, release falha em verificação redundante após assinatura, manifesto aponta para APK inexistente ou se publica uma revisão diferente daquela testada.
+- **Como procurar no código:** workflows de preparo, build, assinatura, publicação e mirror; condições `if`, dependências entre jobs, tags, changelog, metadados de versão, validação de APK/manifesto, serviços externos e caminhos de recuperação.
+- **Correção padrão:**
+  - Conferir pré-requisitos e artefatos esperados antes de abrir PR de release ou iniciar a publicação. Fixar o HEAD/revisão e validar compatibilidade, identidade do pacote, assinatura, versionCode, hash e origem. Publicar o artefato primeiro; só então anunciar versão/atualizador.
+  - Identificar checks secundários instáveis e evitar depender de API anônima/rate limit quando há prova equivalente verificável no artefato/manifesto oficial. Usar fallback autorizado com a mesma garantia; nunca enfraquecer gates de segurança, assinatura, integridade, permissões ou publicação para “ficar verde”.
+  - Distinguir skip intencional, falha, sucesso e publicação real. Examinar logs/artefatos da revisão certa. Não refazer builds só por falha de upload, quando o artefato original pode ser validado e recuperado; tornar a publicação idempotente.
+- **Teste de regressão:** fixture de pré-requisito faltante, rate limit temporário, hash/assinatura incorretos, artefato ausente, release parcial e reexecução da publicação. Nunca anunciar atualização sem confirmar o destino público ou canal autorizado. Consultar também o [kit de CI e release](../../../docs/ci-release-kit.md).
+
+---
 ## Regra de QA: evidência antes e depois
 
 1. Identificar a condição real que produz o bug, a tela/fluxo e o comportamento esperado. Reproduzir no código anterior quando possível.
@@ -131,3 +161,15 @@ Use este checklist sempre que revisar uma tela, diálogo, sheet ou camada de dad
 3. Verificar o fluxo afetado e as regressões adjacentes, incluindo tela estreita 320 dp, fonte 2×, temas claro/escuro, teclado, scroll e ciclo de vida quando aplicáveis. Cobrir as duas plataformas quando o app compartilha código Android/Web.
 4. Registrar commit de referência, testes realmente rodados, resultado e o que falta validar no aparelho. Se não for possível reproduzir ou automatizar, documentar o bloqueio, a hipótese e um roteiro físico verificável; não apresentar análise estática ou CI verde como prova de teste físico.
 5. Reusar evidência do mesmo conteúdo; executar uma rodada de validação proporcional ao risco, conforme o preflight e o kit de CI do SDK, sem repetir builds ou gerar APK por mudança apenas documental.
+
+### Formato do relatório de auditoria
+
+Priorize problemas comprováveis, não uma lista de suspeitas como se fossem bugs confirmados. Para cada achado, informe:
+
+- **Severidade:** Alta, Média ou Baixa, conforme o impacto real (por exemplo, perda de dados, segurança, bloqueio de fluxo ou acabamento).
+- **Local:** caminho do arquivo, função e linha/revisão conferida.
+- **Evidência:** reprodução, teste que falha, trecho curto de código ou log sanitizado.
+- **Impacto:** quem é afetado, em qual condição e o que acontece.
+- **Correção:** solução concreta, teste de regressão e resultado; indicar quando falta QA físico.
+
+Se ainda não houver prova, registre como hipótese a confirmar, separada dos bugs reproduzidos. Se nada relevante for encontrado, diga o que foi efetivamente auditado e os limites da validação.
