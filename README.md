@@ -54,6 +54,8 @@ MaterialApp(
 
 - [UX de uso real](.agents/skills/ux-uso-real/SKILL.md): referência comum obrigatória para criar, alterar ou auditar interfaces dos Miau Apps (Flutter, Kotlin, Web, extensões e outras plataformas). É uma skill reutilizável por agentes; não é um módulo de runtime. Ao trabalhar em outro repositório, leia o arquivo do SDK antes de mudar a interface.
 
+- [Auditoria de bugs Flutter/Dart](.agents/skills/auditoria-bugs-flutter/SKILL.md): checklist obrigatório nas revisões de PRs, telas, diálogos, sheets e integrações Flutter/Dart, em conjunto com a UX de uso real e os padrões técnicos. Use os itens aplicáveis e registre testes de regressão e limitações.
+
 - [Referências de ícones Miau](docs/icones-miau.md): sete launchers oficiais para orientar novas identidades, sem copiar os ícones existentes.
 
 - [Conta Miau](docs/conta-miau.md): ligar o SDK ao cliente de sessão que o app já usa.
