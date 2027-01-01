@@ -2,10 +2,12 @@
 
 Antes de implementar um app Miau novo ou integrar o SDK, leia
 [README.md](README.md), [Padrão para novos Miau Apps](docs/padrao-novos-apps.md)
-e os guias dos módulos que serão usados.
+e os guias dos módulos que serão usados. Antes do Batch 1 e da entrega final,
+leia a [Skill Planejamento e entrega dos Miau Apps](.agents/skills/planejamento-entrega-miau/SKILL.md).
 
 | Vou mexer em | Leia |
 | --- | --- |
+| Planejar novo app, definir batches ou revisar entrega completa | [Skill Planejamento e entrega](.agents/skills/planejamento-entrega-miau/SKILL.md) |
 | Sincronização, cache, PWA, imagens, bateria, CI ou layout | [Padrões técnicos](docs/padroes-tecnicos.md), só a seção do assunto |
 | Mesclagem e cache prontos em Dart, ou casos de teste para Kotlin | [miau_core](packages/miau_core/README.md) |
 | Login, termos ou atualização do APK | [Conta](docs/conta-miau.md), [privacidade](docs/miau-privacy.md), [atualização](docs/miau-update.md) |
